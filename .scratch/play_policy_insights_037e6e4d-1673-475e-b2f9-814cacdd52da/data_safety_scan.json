@@ -1,0 +1,266 @@
+{
+    "codebase_map": {
+        "all_files": [
+            [
+                ".gitignore",
+                "/home/deck/StudioProjects/MeuNovoApp/.gitignore",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "README.md",
+                "/home/deck/StudioProjects/MeuNovoApp/README.md",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "build.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp/build.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "gradle.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle.properties",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "gradlew",
+                "/home/deck/StudioProjects/MeuNovoApp/gradlew",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "gradlew.bat",
+                "/home/deck/StudioProjects/MeuNovoApp/gradlew.bat",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "local.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/local.properties",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "settings.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp/settings.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp"
+            ],
+            [
+                "android.yml",
+                "/home/deck/StudioProjects/MeuNovoApp/.github/workflows/android.yml",
+                "/home/deck/StudioProjects/MeuNovoApp/.github/workflows"
+            ],
+            [
+                "errors-1796311629412.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors/errors-1796311629412.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors"
+            ],
+            [
+                "errors-1796314090293.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors/errors-1796314090293.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors"
+            ],
+            [
+                "errors-1796315521492.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors/errors-1796315521492.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors"
+            ],
+            [
+                "errors-1796316402726.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors/errors-1796316402726.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors"
+            ],
+            [
+                "errors-1796316965785.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors/errors-1796316965785.log",
+                "/home/deck/StudioProjects/MeuNovoApp/.kotlin/errors"
+            ],
+            [
+                "build.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp/app/build.gradle.kts",
+                "/home/deck/StudioProjects/MeuNovoApp/app"
+            ],
+            [
+                "AndroidManifest.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/AndroidManifest.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main"
+            ],
+            [
+                "MainActivity.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/MainActivity.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app"
+            ],
+            [
+                "VpnServer.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model/VpnServer.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model"
+            ],
+            [
+                "VpnState.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model/VpnState.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model"
+            ],
+            [
+                "NeonVpnService.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/service"
+            ],
+            [
+                "NeonComponents.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/components"
+            ],
+            [
+                "Color.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Color.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme"
+            ],
+            [
+                "Theme.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Theme.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme"
+            ],
+            [
+                "Type.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Type.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme"
+            ],
+            [
+                "VpnViewModel.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/viewmodel"
+            ],
+            [
+                "bg_glass_card.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable/bg_glass_card.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable"
+            ],
+            [
+                "bg_glass_widget.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable/bg_glass_widget.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable"
+            ],
+            [
+                "bg_neon_bar.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable/bg_neon_bar.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable"
+            ],
+            [
+                "ic_launcher_background.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable/ic_launcher_background.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable"
+            ],
+            [
+                "ic_launcher_foreground.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable/ic_launcher_foreground.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/drawable"
+            ],
+            [
+                "ic_launcher.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap/ic_launcher.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap"
+            ],
+            [
+                "ic_launcher_round.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap/ic_launcher_round.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap"
+            ],
+            [
+                "ic_launcher.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap-anydpi-v26"
+            ],
+            [
+                "ic_launcher_round.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/mipmap-anydpi-v26"
+            ],
+            [
+                "strings.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values/strings.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values"
+            ],
+            [
+                "themes.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values/themes.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values"
+            ],
+            [
+                "backup_rules.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml/backup_rules.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml"
+            ],
+            [
+                "data_extraction_rules.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml/data_extraction_rules.xml",
+                "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml"
+            ],
+            [
+                "gradle-daemon-jvm.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/gradle-daemon-jvm.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle"
+            ],
+            [
+                "libs.versions.toml",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/libs.versions.toml",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle"
+            ],
+            [
+                "gradle-wrapper.jar",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/wrapper/gradle-wrapper.jar",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/wrapper"
+            ],
+            [
+                "gradle-wrapper.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/wrapper/gradle-wrapper.properties",
+                "/home/deck/StudioProjects/MeuNovoApp/gradle/wrapper"
+            ]
+        ],
+        "gradles": [
+            "/home/deck/StudioProjects/MeuNovoApp/build.gradle.kts",
+            "/home/deck/StudioProjects/MeuNovoApp/settings.gradle.kts",
+            "/home/deck/StudioProjects/MeuNovoApp/app/build.gradle.kts"
+        ],
+        "manifests": [
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/AndroidManifest.xml"
+        ],
+        "source_code": [
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/MainActivity.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model/VpnServer.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/model/VpnState.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Color.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Theme.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/ui/theme/Type.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values/strings.xml",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/values/themes.xml",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml/backup_rules.xml",
+            "/home/deck/StudioProjects/MeuNovoApp/app/src/main/res/xml/data_extraction_rules.xml"
+        ]
+    },
+    "data_safety_scan": {
+        "data_sources": {
+            "CREDIT_DEBIT_BANK_ACCOUNT_NUMBER": [
+                "app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt (Pattern: paypal)"
+            ],
+            "RACE_ETHNICITY": [
+                "app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt (Pattern: race)",
+                "app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt (Pattern: race)"
+            ]
+        },
+        "disclosure": {
+            "-": [
+                "app/src/main/java/com/meunovoapp/app/MainActivity.kt (Pattern: collect)",
+                "app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt (Pattern: collect)",
+                "app/src/main/res/xml/backup_rules.xml (Pattern: share)",
+                "app/src/main/res/xml/data_extraction_rules.xml (Pattern: share)"
+            ]
+        },
+        "foreground_service": {
+            "-": [
+                "app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt (Pattern: startForeground)",
+                "app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt (Pattern: startForeground)"
+            ]
+        }
+    },
+    "found_urls": [],
+    "semantic_files": {}
+}

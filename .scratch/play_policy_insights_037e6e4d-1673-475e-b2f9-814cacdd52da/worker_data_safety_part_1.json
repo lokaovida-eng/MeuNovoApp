@@ -1,0 +1,20 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "CREDIT_DEBIT_BANK_ACCOUNT_NUMBER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Manual Sharing to PayPal (User-Initiated)",
+      "severity": "SUGGESTION",
+      "files_involved": ["app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt"],
+      "evidence": "Intent.ACTION_VIEW with PayPal donation URL",
+      "recommendation": "Declare voluntary donation link in Play Store Data Safety form if required.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": true,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "User-initiated voluntary donation",
+      "linked_to_user": false
+    }
+  ]
+}

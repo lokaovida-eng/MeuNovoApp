@@ -1,0 +1,9 @@
+{
+  "2": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "The Manifest declares foregroundServiceType='specialUse' for NeonVpnService. Android 14 requirements state that a property tag android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE should be defined, and a Play Console FGS Declaration must be completed.",
+    "severity": "IMPORTANT",
+    "recommendation": "Update the property tag in AndroidManifest.xml and fill out the Play Console FGS form prior to submission."
+  }
+}

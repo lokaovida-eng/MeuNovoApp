@@ -1,0 +1,13 @@
+{
+  "domain": "Permissions and APIs",
+  "findings": [
+    {
+      "policy_id": "foreground_services_policy",
+      "issue_summary": "Foreground Service Special Use Property Subtype Tag",
+      "severity": "IMPORTANT",
+      "files_involved": ["app/src/main/AndroidManifest.xml"],
+      "evidence": "android:foregroundServiceType=\"specialUse\" declared in Manifest for NeonVpnService",
+      "recommendation": "Ensure property tag uses android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE and complete the Play Console FGS declaration form."
+    }
+  ]
+}

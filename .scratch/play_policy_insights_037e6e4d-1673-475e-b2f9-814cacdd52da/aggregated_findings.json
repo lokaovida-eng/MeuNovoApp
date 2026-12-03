@@ -1,0 +1,35 @@
+{
+    "findings": [
+        {
+            "psl_constant": "CREDIT_DEBIT_BANK_ACCOUNT_NUMBER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Manual Sharing to PayPal (User-Initiated)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt"
+            ],
+            "evidence": "Intent.ACTION_VIEW with PayPal donation URL",
+            "recommendation": "Declare voluntary donation link in Play Store Data Safety form if required.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": true,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "User-initiated voluntary donation",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_1.json",
+            "finding_id": "1"
+        },
+        {
+            "policy_id": "foreground_services_policy",
+            "issue_summary": "Foreground Service Special Use Property Subtype Tag",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "app/src/main/AndroidManifest.xml"
+            ],
+            "evidence": "android:foregroundServiceType=\"specialUse\" declared in Manifest for NeonVpnService",
+            "recommendation": "Ensure property tag uses android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE and complete the Play Console FGS declaration form.",
+            "worker_file": "worker_permissions_and_apis.json",
+            "finding_id": "2"
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "APP_DIR": "/home/deck/StudioProjects/MeuNovoApp",
+    "APP_NAME": "app_name",
+    "PACKAGE_NAME": "com.meunovoapp.app",
+    "REPO_ROOT": "/home/deck/.android-studio/skills/play-policy-insights",
+    "TARGET_SDK": 34,
+    "TEMP_DIR": "/home/deck/StudioProjects/MeuNovoApp/.scratch/play_policy_insights_037e6e4d-1673-475e-b2f9-814cacdd52da",
+    "data_sources": {
+        "CREDIT_DEBIT_BANK_ACCOUNT_NUMBER": [
+            "app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt (Pattern: paypal)"
+        ],
+        "RACE_ETHNICITY": [
+            "app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt (Pattern: race)",
+            "app/src/main/java/com/meunovoapp/app/ui/components/NeonComponents.kt (Pattern: race)"
+        ]
+    },
+    "disclosure": [
+        "app/src/main/java/com/meunovoapp/app/MainActivity.kt (Pattern: collect)",
+        "app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt (Pattern: collect)",
+        "app/src/main/res/xml/backup_rules.xml (Pattern: share)",
+        "app/src/main/res/xml/data_extraction_rules.xml (Pattern: share)"
+    ],
+    "foreground_service": [
+        "app/src/main/java/com/meunovoapp/app/service/NeonVpnService.kt (Pattern: startForeground)",
+        "app/src/main/java/com/meunovoapp/app/viewmodel/VpnViewModel.kt (Pattern: startForeground)"
+    ],
+    "found_urls": [],
+    "requested_permissions": {
+        "foreground_service": [
+            "android.permission.FOREGROUND_SERVICE"
+        ]
+    },
+    "semantic_files": {}
+}
