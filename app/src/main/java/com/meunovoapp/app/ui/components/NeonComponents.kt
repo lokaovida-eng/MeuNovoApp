@@ -580,7 +580,7 @@ fun NeonGithubFooter() {
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/MeuNovoApp"))
                 context.startActivity(intent)
             },
         colors = CardDefaults.cardColors(containerColor = NeonSurface),

@@ -40,8 +40,8 @@ Um aplicativo Android de VPN moderno, leve, rápido e com estilo visual **Neon C
 
 1. **Clonar o Repositório**:
    ```bash
-   git clone https://github.com/seu-usuario/NeonVPN-Android.git
-   cd NeonVPN-Android
+   git clone https://github.com/lokaovida-eng/MeuNovoApp.git
+   cd MeuNovoApp
    ```
 
 2. **Gerar o APK de Debug**:
