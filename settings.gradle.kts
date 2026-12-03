@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MeuNovoApp"
+rootProject.name = "NeonVPN"
 include(":app")
