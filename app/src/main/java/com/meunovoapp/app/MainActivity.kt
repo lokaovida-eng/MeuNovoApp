@@ -92,6 +92,10 @@ class MainActivity : ComponentActivity() {
                                     state = uiState,
                                     onFormatDuration = { viewModel.formatDuration(it) }
                                 )
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                NeonPaypalButton()
                             }
 
                             NeonGithubFooter()
