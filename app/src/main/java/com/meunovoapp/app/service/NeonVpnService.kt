@@ -113,7 +113,7 @@ class NeonVpnService : VpnService() {
 
     private fun createNotification(serverName: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Neon VPN - Conectado")
+            .setContentTitle("Vpn gratis do flavinho - Conectado")
             .setContentText("Protegido por $serverName")
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setOngoing(true)

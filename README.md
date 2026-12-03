@@ -1,4 +1,4 @@
-# ⚡ Neon VPN - Conexão Ultra Rápida & Segura
+# ⚡ Vpn gratis do flavinho - Conexão Ultra Rápida & Segura
 
 ![Android Version](https://img.shields.io/badge/Android-8.0%2B-00FF66?style=for-the-badge&logo=android)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-00E5FF?style=for-the-badge&logo=kotlin)

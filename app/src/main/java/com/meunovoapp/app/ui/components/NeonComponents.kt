@@ -71,11 +71,11 @@ fun NeonHeader(
 
             Column {
                 Text(
-                    text = "NEON VPN",
+                    text = "VPN GRÁTIS DO FLAVINHO",
                     color = Color.White,
-                    fontSize = 20.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.5.sp
+                    letterSpacing = 1.sp
                 )
                 Text(
                     text = "Proteção em 1 Clique",
