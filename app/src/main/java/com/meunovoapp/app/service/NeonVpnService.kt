@@ -1,0 +1,143 @@
+package com.meunovoapp.app.service
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.VpnService
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import androidx.core.app.NotificationCompat
+import com.meunovoapp.app.MainActivity
+import com.meunovoapp.app.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class NeonVpnService : VpnService() {
+
+    private var vpnInterface: ParcelFileDescriptor? = null
+    private val serviceJob = Job()
+    private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
+    private var isRunning = false
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val action = intent?.action
+        if (action == ACTION_STOP) {
+            stopVpn()
+            return START_NOT_STICKY
+        }
+
+        val serverName = intent?.getStringExtra(EXTRA_SERVER_NAME) ?: "Neon VPN Fast Server"
+        startVpn(serverName)
+        return START_STICKY
+    }
+
+    private fun startVpn(serverName: String) {
+        if (isRunning) return
+        isRunning = true
+        _isVpnActive.value = true
+
+        val notification = createNotification(serverName)
+        startForeground(NOTIFICATION_ID, notification)
+
+        serviceScope.launch {
+            try {
+                // Configura a interface TUN do Android para simular/conectar a VPN
+                val builder = Builder()
+                builder.setSession("Neon VPN Connection")
+                    .addAddress("10.8.0.2", 24)
+                    .addRoute("0.0.0.0", 0)
+                    .setMtu(1500)
+
+                vpnInterface = builder.establish()
+
+                // Mantém a VPN ativa enviando estatísticas simuladas
+                var seconds = 0L
+                while (isRunning) {
+                    delay(1000)
+                    seconds++
+                    _vpnDurationSeconds.value = seconds
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                stopVpn()
+            }
+        }
+    }
+
+    private fun stopVpn() {
+        isRunning = false
+        _isVpnActive.value = false
+        _vpnDurationSeconds.value = 0L
+        try {
+            vpnInterface?.close()
+            vpnInterface = null
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        serviceJob.cancel()
+        stopVpn()
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Neon VPN Service",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Canal de notificação da Neon VPN"
+            }
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun createNotification(serverName: String) =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Neon VPN - Conectado")
+            .setContentText("Protegido por $serverName")
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setOngoing(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    Intent(this, MainActivity::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
+            .build()
+
+    companion object {
+        const val ACTION_START = "com.meunovoapp.app.action.START_VPN"
+        const val ACTION_STOP = "com.meunovoapp.app.action.STOP_VPN"
+        const val EXTRA_SERVER_NAME = "extra_server_name"
+        private const val CHANNEL_ID = "neon_vpn_channel"
+        private const val NOTIFICATION_ID = 1001
+
+        private val _isVpnActive = MutableStateFlow(false)
+        val isVpnActive: StateFlow<Boolean> = _isVpnActive.asStateFlow()
+
+        private val _vpnDurationSeconds = MutableStateFlow(0L)
+        val vpnDurationSeconds: StateFlow<Long> = _vpnDurationSeconds.asStateFlow()
+    }
+}
