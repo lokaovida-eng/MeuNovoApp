@@ -1,3 +1,12 @@
 <resources>
-    <string name="app_name">Vpn gratis do flavinho</string>
+    <string name="app_name">Flavinho VPN</string>
+    <string name="app_full_title">VPN grátis do flavinho</string>
+    <string name="app_subtitle">Conexão Ultra Rápida &amp; Segura</string>
+    <string name="status_protected">PROTEGIDO</string>
+    <string name="status_connecting">CONECTANDO...</string>
+    <string name="status_disconnecting">DESCONECTANDO...</string>
+    <string name="status_disconnected">DESCONECTADO</string>
+    <string name="btn_touch_to_connect">TOQUE PARA CONECTAR</string>
+    <string name="btn_connected">CONECTADO AO SERVIDOR</string>
+    <string name="download_apk">Baixar APK Oficial</string>
 </resources>
