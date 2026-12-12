@@ -245,7 +245,7 @@ fun NeonPowerButton(
         )
 
         Text(
-            text = if (isConnected) "Sua conexão está 100% encriptada" else "VPN mais próxima selecionada automaticamente",
+            text = if (isConnected) "Sua conexão está 100% criptografada" else "VPN mais próxima selecionada automaticamente",
             color = NeonTextSecondary,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp)
@@ -375,8 +375,8 @@ fun NeonInfoGrid(
             NeonInfoCard(
                 title = "VELOCIDADE DOWN/UP",
                 value = if (state.status == ConnectionStatus.CONNECTED)
-                    "${String.format(Locale.getDefault(), "%.1f", state.downloadSpeedKbps)} / ${String.format(Locale.getDefault(), "%.1f", state.uploadSpeedKbps)} Mb"
-                else "0.0 / 0.0 Mb",
+                    "${String.format(Locale.getDefault(), "%.1f", state.downloadSpeedMbps)} / ${String.format(Locale.getDefault(), "%.1f", state.uploadSpeedMbps)} Mbps"
+                else "0.0 / 0.0 Mbps",
                 icon = Icons.Default.Star,
                 iconColor = NeonPurple,
                 modifier = Modifier.weight(1f)

@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Compilar APKs do Flavinho VPN
+    name: Compilar APKs da VPN Grátis do Flavinho
     runs-on: ubuntu-latest
 
     steps:
@@ -32,19 +32,19 @@ jobs:
     - name: Encontrar e Renomear APKs
       run: |
         mkdir -p build_apks
-        cp app/build/outputs/apk/debug/*.apk build_apks/FlavinhoVPN-Debug.apk || true
-        cp app/build/outputs/apk/release/*.apk build_apks/FlavinhoVPN-Release.apk || true
+        cp app/build/outputs/apk/debug/*.apk build_apks/VpnGratisDoFlavinho-Debug.apk || true
+        cp app/build/outputs/apk/release/*.apk build_apks/VpnGratisDoFlavinho-Release.apk || true
 
     - name: Upload APK Debug (Artefato para Download)
       uses: actions/upload-artifact@v4
       with:
-        name: FlavinhoVPN-Debug-APK
-        path: build_apks/FlavinhoVPN-Debug.apk
+        name: VpnGratisDoFlavinho-Debug-APK
+        path: build_apks/VpnGratisDoFlavinho-Debug.apk
         if-no-files-found: warn
 
     - name: Upload APK Release (Artefato para Download)
       uses: actions/upload-artifact@v4
       with:
-        name: FlavinhoVPN-Release-APK
-        path: build_apks/FlavinhoVPN-Release.apk
+        name: VpnGratisDoFlavinho-Release-APK
+        path: build_apks/VpnGratisDoFlavinho-Release.apk
         if-no-files-found: warn

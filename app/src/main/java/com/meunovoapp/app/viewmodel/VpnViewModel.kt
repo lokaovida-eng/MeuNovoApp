@@ -38,8 +38,8 @@ class VpnViewModel : ViewModel() {
                     _uiState.update {
                         it.copy(
                             status = ConnectionStatus.DISCONNECTED,
-                            downloadSpeedKbps = 0f,
-                            uploadSpeedKbps = 0f,
+                            downloadSpeedMbps = 0f,
+                            uploadSpeedMbps = 0f,
                             connectionDurationSeconds = 0
                         )
                     }
@@ -133,8 +133,8 @@ class VpnViewModel : ViewModel() {
 
                 _uiState.update {
                     it.copy(
-                        downloadSpeedKbps = downSpeed,
-                        uploadSpeedKbps = upSpeed,
+                        downloadSpeedMbps = downSpeed,
+                        uploadSpeedMbps = upSpeed,
                         totalBytesDownloaded = downloaded,
                         totalBytesUploaded = uploaded
                     )

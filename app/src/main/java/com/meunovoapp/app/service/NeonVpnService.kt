@@ -39,7 +39,7 @@ class NeonVpnService : VpnService() {
             return START_NOT_STICKY
         }
 
-        val serverName = intent?.getStringExtra(EXTRA_SERVER_NAME) ?: "Neon VPN Fast Server"
+        val serverName = intent?.getStringExtra(EXTRA_SERVER_NAME) ?: "Servidor Rápido"
         startVpn(serverName)
         return START_STICKY
     }
@@ -56,7 +56,7 @@ class NeonVpnService : VpnService() {
             try {
                 // Configura a interface TUN do Android para simular/conectar a VPN
                 val builder = Builder()
-                builder.setSession("Neon VPN Connection")
+                builder.setSession("VPN Grátis do Flavinho")
                     .addAddress("10.8.0.2", 24)
                     .addRoute("0.0.0.0", 0)
                     .setMtu(1500)
@@ -101,10 +101,10 @@ class NeonVpnService : VpnService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Neon VPN Service",
+                "VPN Grátis do Flavinho",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Canal de notificação da Neon VPN"
+                description = "Canal de notificação da VPN Grátis do Flavinho"
             }
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -113,9 +113,9 @@ class NeonVpnService : VpnService() {
 
     private fun createNotification(serverName: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Vpn gratis do flavinho - Conectado")
+            .setContentTitle("VPN Grátis do Flavinho - Conectado")
             .setContentText("Protegido por $serverName")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_vpn_logo)
             .setOngoing(true)
             .setContentIntent(
                 PendingIntent.getActivity(

@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Flavinho VPN</string>
-    <string name="app_full_title">VPN grátis do flavinho</string>
-    <string name="app_subtitle">Conexão Ultra Rápida &amp; Segura</string>
+    <string name="app_name">VPN Grátis do Flavinho</string>
+    <string name="app_full_title">VPN Grátis do Flavinho</string>
+    <string name="app_subtitle">Conexão Ultrarrápida &amp; Segura</string>
     <string name="status_protected">PROTEGIDO</string>
     <string name="status_connecting">CONECTANDO...</string>
     <string name="status_disconnecting">DESCONECTANDO...</string>

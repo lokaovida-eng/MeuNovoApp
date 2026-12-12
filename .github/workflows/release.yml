@@ -33,22 +33,22 @@ jobs:
     - name: Organizar Binários dos APKs
       run: |
         mkdir -p binaries
-        cp app/build/outputs/apk/debug/*.apk binaries/FlavinhoVPN-v1.0.0-debug.apk || cp app/build/outputs/apk/debug/app-debug.apk binaries/FlavinhoVPN-v1.0.0-debug.apk
-        cp app/build/outputs/apk/release/*.apk binaries/FlavinhoVPN-v1.0.0-release.apk || cp app/build/outputs/apk/release/app-release-unsigned.apk binaries/FlavinhoVPN-v1.0.0-release.apk
+        cp app/build/outputs/apk/debug/*.apk binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk || cp app/build/outputs/apk/debug/app-debug.apk binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk
+        cp app/build/outputs/apk/release/*.apk binaries/VpnGratisDoFlavinho-v1.0.0-release.apk || cp app/build/outputs/apk/release/app-release-unsigned.apk binaries/VpnGratisDoFlavinho-v1.0.0-release.apk
 
     - name: Criar Release no GitHub com Anexos dos APKs
       uses: softprops/action-gh-release@v2
       with:
-        name: "⚡ Flavinho VPN v1.0.0 - Lançamento Oficial"
+        name: "⚡ VPN Grátis do Flavinho v1.0.0 - Lançamento Oficial"
         tag_name: ${{ github.ref_name || 'v1.0.0' }}
         body: |
-          ## 🚀 Flavinho VPN v1.0.0 - Conexão Ultra Rápida & Segura
+          ## 🚀 VPN Grátis do Flavinho v1.0.0 - Conexão Ultrarrápida & Segura
           
           ### 📱 Instalação Direta:
-          Baixe o arquivo `.apk` abaixo diretamente no seu celular Android para instalar a versão completa do **Flavinho VPN**!
+          Baixe o arquivo `.apk` abaixo diretamente no seu celular Android para instalar a versão completa da **VPN Grátis do Flavinho**!
           
-          - ⚡ **FlavinhoVPN-v1.0.0-debug.apk**: Versão pronta para teste e uso direto em qualquer celular Android.
-          - 🛡️ **FlavinhoVPN-v1.0.0-release.apk**: Versão otimizada de produção.
+          - ⚡ **VpnGratisDoFlavinho-v1.0.0-debug.apk**: Versão pronta para teste e uso direto em qualquer celular Android.
+          - 🛡️ **VpnGratisDoFlavinho-v1.0.0-release.apk**: Versão otimizada de produção.
           
           ### ✨ Novidades desta versão:
           - Conexão VPN em 1 Toque com visual Neon Cyberpunk.
@@ -56,8 +56,8 @@ jobs:
           - Suporte nativo ao Android 8.0 até Android 14+.
           - Otimizado para smartphones e telas dobráveis (Galaxy Z Flip).
         files: |
-          binaries/FlavinhoVPN-v1.0.0-debug.apk
-          binaries/FlavinhoVPN-v1.0.0-release.apk
+          binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk
+          binaries/VpnGratisDoFlavinho-v1.0.0-release.apk
         draft: false
         prerelease: false
       env:

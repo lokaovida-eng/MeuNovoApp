@@ -6,54 +6,52 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Speedometer Outer Ring Arc (Cyan to Pink Neon Gradient) -->
+    <!-- Cyber Shield Outer Contour (Adaptive Icon Safe Zone) -->
     <path
-        android:pathData="M30,72 A32,32 0 1,1 78,72"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000">
+        android:pathData="M54,23 L78.8,34.16 V54 C78.8,69.5 54,85 54,85 C54,85 29.2,69.5 29.2,54 V34.16 Z"
+        android:strokeWidth="2.5"
+        android:fillColor="#0B132B">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:startX="30"
-                android:startY="72"
-                android:endX="78"
-                android:endY="30"
+                android:startX="29.2"
+                android:startY="23"
+                android:endX="78.8"
+                android:endY="85"
                 android:type="linear">
                 <item android:color="#00FFCC" android:offset="0.0" />
-                <item android:color="#00FF66" android:offset="0.4" />
-                <item android:color="#FFCC00" android:offset="0.7" />
+                <item android:color="#00FF66" android:offset="0.5" />
                 <item android:color="#FF0055" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Inner Glow Track -->
+    <!-- Inner Shield Gradient Background -->
     <path
-        android:pathData="M34,70 A27,27 0 1,1 74,70"
-        android:strokeWidth="1.5"
-        android:strokeColor="#3300FFCC"
-        android:strokeLineCap="round"
+        android:pathData="M54,27.96 L75.08,37.26 V52.76 C75.08,66.4 54,80.04 54,80.04 C54,80.04 32.92,66.4 32.92,52.76 V37.26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="27.96"
+                android:endX="54"
+                android:endY="80.04"
+                android:type="linear">
+                <item android:color="#1F0A3A" android:offset="0.0" />
+                <item android:color="#050C1E" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lightning Bolt (Fast Speed Emblem) -->
+    <path
+        android:pathData="M56.48,36.64 L44.08,54 H54 L50.28,71.36 L65.16,51.52 H54 Z"
+        android:fillColor="#00FFCC"
+        android:strokeWidth="1"
+        android:strokeColor="#FFFFFF" />
+
+    <!-- Lock Shackle Accent -->
+    <path
+        android:pathData="M49.04,42.84 C49.04,40.1 51.26,37.88 54,37.88 C56.74,37.88 58.96,40.1 58.96,42.84 V45.32 H49.04 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#00FF66"
         android:fillColor="#00000000" />
-
-    <!-- Speedometer Needle (Glowing Red/Pink Pointer pointing at speed) -->
-    <path
-        android:pathData="M54,54 L72,36"
-        android:strokeWidth="3.5"
-        android:strokeColor="#FF0055"
-        android:strokeLineCap="round" />
-
-    <!-- Center Needle Cap / Hub -->
-    <path
-        android:pathData="M54,54m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0"
-        android:fillColor="#00FFCC" />
-    <path
-        android:pathData="M54,54m-2.5,0a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0"
-        android:fillColor="#FFFFFF" />
-
-    <!-- Speedometer Tick Marks -->
-    <path android:pathData="M27,54 L32,54" android:strokeWidth="2" android:strokeColor="#00FFCC" />
-    <path android:pathData="M34,35 L38,38" android:strokeWidth="2" android:strokeColor="#00FF66" />
-    <path android:pathData="M54,26 L54,31" android:strokeWidth="2" android:strokeColor="#FFCC00" />
-    <path android:pathData="M74,35 L70,38" android:strokeWidth="2" android:strokeColor="#FF0055" />
-    <path android:pathData="M81,54 L76,54" android:strokeWidth="2" android:strokeColor="#FF0055" />
 </vector>

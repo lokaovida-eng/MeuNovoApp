@@ -1,4 +1,4 @@
-# ⚡ Flavinho VPN - Conexão Ultra Rápida, Segura & Cyberpunk
+# ⚡ VPN Grátis do Flavinho - Conexão Ultrarrápida, Segura & Cyberpunk
 
 ![Build Status](https://img.shields.io/github/actions/workflow/status/lokaovida-eng/MeuNovoApp/android.yml?branch=main&style=for-the-badge&logo=github&label=APK%20Build)
 ![Direct Download APK](https://img.shields.io/badge/Download_APK-v1.0.0-00FF66?style=for-the-badge&logo=android&logoColor=black)
@@ -15,7 +15,7 @@ Não é necessário compilar código fonte para instalar! Baixe diretamente o in
 
 | Opção de Download | Descrição | Link de Download Direto |
 | :--- | :--- | :--- |
-| 🚀 **APK Oficial (Última Release)** | Arquivo `.apk` pronto para instalar em qualquer Android | [**👉 Baixar Flavinho VPN APK (Releases)**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) |
+| 🚀 **APK Oficial (Última Release)** | Arquivo `.apk` pronto para instalar em qualquer Android | [**👉 Baixar VPN Grátis do Flavinho APK (Releases)**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) |
 | ⚡ **APK Direto do Build (CI/CD)** | Compilação automática mais recente gerada pelo GitHub Actions | [**📦 Baixar Artefato APK no GitHub Actions**](https://github.com/lokaovida-eng/MeuNovoApp/actions) |
 
 ---
@@ -23,9 +23,9 @@ Não é necessário compilar código fonte para instalar! Baixe diretamente o in
 ## 📲 Como Instalar no Celular Android
 
 1. Abra a página de [**Releases**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) no seu navegador pelo celular.
-2. Baixe o arquivo **`FlavinhoVPN-v1.0.0-debug.apk`** ou **`FlavinhoVPN-v1.0.0-release.apk`**.
+2. Baixe o arquivo **`VpnGratisDoFlavinho-v1.0.0-debug.apk`** ou **`VpnGratisDoFlavinho-v1.0.0-release.apk`**.
 3. Ao abrir o arquivo baixado, se o Android solicitar, ative a opção **"Permitir desta fonte"** para concluir a instalação.
-4. Abra o **Flavinho VPN**, toque no botão central de energia e confirme a permissão de VPN do sistema. Pronto! Sua conexão estará 100% criptografada.
+4. Abra a **VPN Grátis do Flavinho**, toque no botão central de energia e confirme a permissão de VPN do sistema. Pronto! Sua conexão estará 100% criptografada.
 
 ---
 
@@ -44,7 +44,7 @@ Não é necessário compilar código fonte para instalar! Baixe diretamente o in
   - Cronômetro de tempo de navegação segura
   - Velocidade dinâmica de **Download e Upload** (Mbps)
   - Criptografia de ponta a ponta (**WireGuard / AES-256**)
-- 🎨 **Design Neon Cyberpunk**: Cores vibrantes (Ciano, Verde, Roxo, Rosa), tema escuro nativo e animações fluídas em 60fps.
+- 🎨 **Design Neon Cyberpunk**: Cores vibrantes (Ciano, Verde, Roxo, Rosa), tema escuro nativo e animações fluidas a 60 fps.
 - 🔒 **Serviço de VPN Android Nativo (`VpnService`)**: Integração oficial e segura diretamente no sistema operacional Android.
 - 📱 **Otimizado para Dobráveis**: Compatível com telas externas de smartphones dobráveis (ex: Samsung Galaxy Z Flip Cover Display).
 
@@ -88,7 +88,7 @@ cd MeuNovoApp
 # 2. Compilar o APK
 ./gradlew assembleDebug
 
-# O APK será gerado em: app/build/outputs/apk/debug/FlavinhoVPN-v1.0.0-debug.apk
+# O APK será gerado em: app/build/outputs/apk/debug/VpnGratisDoFlavinho-v1.0.0-debug.apk
 ```
 
 ---
