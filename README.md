@@ -13,6 +13,8 @@
 
 Não é necessário compilar código fonte para instalar! Baixe diretamente o instalador Android (`.apk`):
 
+[![Baixar APK](https://img.shields.io/badge/📥_BAIXAR_APK-Última_Versão-00FF66?style=for-the-badge&logo=android&logoColor=black)](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest)
+
 | Opção de Download | Descrição | Link de Download Direto |
 | :--- | :--- | :--- |
 | 🚀 **APK Oficial (Última Release)** | Arquivo `.apk` pronto para instalar em qualquer Android | [**👉 Baixar VPN Grátis do Flavinho APK (Releases)**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) |
