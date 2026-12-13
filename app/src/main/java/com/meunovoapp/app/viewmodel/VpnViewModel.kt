@@ -26,6 +26,7 @@ class VpnViewModel : ViewModel() {
     val showServerSheet: StateFlow<Boolean> = _showServerSheet.asStateFlow()
 
     val availableServers = VpnServer.DEFAULT_LIST
+    val radioChannels = listOf("CH-01 NEON FM", "CH-02 PTT VIP", "CH-03 FLAVINHO RADIO", "CH-04 CANAL LADO B")
 
     init {
         // Observa o estado da VPN vindo do NeonVpnService
@@ -160,6 +161,69 @@ class VpnViewModel : ViewModel() {
             String.format("%.2f GB", mb / 1024f)
         } else {
             String.format("%.1f MB", mb)
+        }
+    }
+
+    fun setPttPressed(pressed: Boolean, context: Context? = null) {
+        if (_uiState.value.isPttPressed == pressed) return
+        _uiState.update {
+            it.copy(
+                isPttPressed = pressed,
+                pttStatusMessage = if (pressed) "TRANSMITINDO ÁUDIO DA RÁDIO... 🎙️" else "Pronto (Segure Vol+ ou Vol- para Falar)"
+            )
+        }
+        if (context != null) {
+            updateCoverWidgets(context)
+        }
+    }
+
+    fun nextRadioChannel(context: Context? = null) {
+        val currentIdx = radioChannels.indexOf(_uiState.value.radioChannel)
+        val nextIdx = (currentIdx + 1) % radioChannels.size
+        _uiState.update { it.copy(radioChannel = radioChannels[nextIdx]) }
+        if (context != null) {
+            updateCoverWidgets(context)
+        }
+    }
+
+    fun updateCoverWidgets(context: Context) {
+        try {
+            val intent = Intent("com.meunovoapp.app.action.UPDATE_COVER_WIDGET").apply {
+                setPackage(context.packageName)
+            }
+            context.sendBroadcast(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun updateActiveNoteText(text: String) {
+        _uiState.update { it.copy(activeNoteText = text) }
+    }
+
+    fun addNote(context: Context? = null) {
+        val text = _uiState.value.activeNoteText.trim()
+        if (text.isNotEmpty()) {
+            _uiState.update {
+                it.copy(
+                    notesList = listOf(text) + it.notesList,
+                    activeNoteText = ""
+                )
+            }
+            if (context != null) {
+                updateCoverWidgets(context)
+            }
+        }
+    }
+
+    fun deleteNote(index: Int, context: Context? = null) {
+        val currentNotes = _uiState.value.notesList.toMutableList()
+        if (index in currentNotes.indices) {
+            currentNotes.removeAt(index)
+            _uiState.update { it.copy(notesList = currentNotes) }
+            if (context != null) {
+                updateCoverWidgets(context)
+            }
         }
     }
 }

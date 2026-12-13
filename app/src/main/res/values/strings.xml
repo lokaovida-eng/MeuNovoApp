@@ -9,4 +9,5 @@
     <string name="btn_touch_to_connect">TOQUE PARA CONECTAR</string>
     <string name="btn_connected">CONECTADO AO SERVIDOR</string>
     <string name="download_apk">Baixar APK Oficial</string>
+    <string name="widget_description">Widget da Rádio PTT &amp; VPN para Tela de Capa Z Flip 5</string>
 </resources>

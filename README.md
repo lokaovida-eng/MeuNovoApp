@@ -1,100 +1,58 @@
-# ⚡ VPN Grátis do Flavinho - Conexão Ultrarrápida, Segura & Cyberpunk
+# 🛡️ VPN Grátis do Flavinho - VPN Ilimitada & Segura Android (V2Ray, SSH, UDP)
 
-![Build Status](https://img.shields.io/github/actions/workflow/status/lokaovida-eng/MeuNovoApp/android.yml?branch=main&style=for-the-badge&logo=github&label=APK%20Build)
-![Direct Download APK](https://img.shields.io/badge/Download_APK-v1.0.0-00FF66?style=for-the-badge&logo=android&logoColor=black)
-![Android Version](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-00E5FF?style=for-the-badge&logo=android)
-![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-B000FF?style=for-the-badge&logo=kotlin)
-![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-FF0055?style=for-the-badge&logo=jetpackcompose)
-![License](https://img.shields.io/badge/License-MIT-FFFF00?style=for-the-badge)
+[![VPN Grátis Android](https://img.shields.io/badge/VPN_Gr%C3%A1tis-Ilimitada_e_R%C3%A1pida-brightgreen.svg)](https://github.com/lokaovida-eng/MeuNovoApp)
+[![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+**VPN Grátis do Flavinho** é o melhor aplicativo de **VPN Grátis e Ilimitada para Android**, desenvolvido para oferecer navegação 100% privada, criptografada, ultra-rápida e sem limites de dados. Suporta conexão via **V2Ray (VMess/VLess), SSH Tunnel, UDP Custom e SSL/TLS**.
 
-## 📥 Downloads do Aplicativo (Instalação Direta)
-
-Não é necessário compilar código fonte para instalar! Baixe diretamente o instalador Android (`.apk`):
-
-[![Baixar APK](https://img.shields.io/badge/📥_BAIXAR_APK-Última_Versão-00FF66?style=for-the-badge&logo=android&logoColor=black)](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest)
-
-| Opção de Download | Descrição | Link de Download Direto |
-| :--- | :--- | :--- |
-| 🚀 **APK Oficial (Última Release)** | Arquivo `.apk` pronto para instalar em qualquer Android | [**👉 Baixar VPN Grátis do Flavinho APK (Releases)**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) |
-| ⚡ **APK Direto do Build (CI/CD)** | Compilação automática mais recente gerada pelo GitHub Actions | [**📦 Baixar Artefato APK no GitHub Actions**](https://github.com/lokaovida-eng/MeuNovoApp/actions) |
+> 📲 **Compatível com todos os celulares Android e com a Tela Externa do Samsung Galaxy Z Flip 5!**
 
 ---
 
-## 📲 Como Instalar no Celular Android
+## 🚀 Principais Recursos da VPN Grátis
 
-1. Abra a página de [**Releases**](https://github.com/lokaovida-eng/MeuNovoApp/releases/latest) no seu navegador pelo celular.
-2. Baixe o arquivo **`VpnGratisDoFlavinho-v1.0.0-debug.apk`** ou **`VpnGratisDoFlavinho-v1.0.0-release.apk`**.
-3. Ao abrir o arquivo baixado, se o Android solicitar, ative a opção **"Permitir desta fonte"** para concluir a instalação.
-4. Abra a **VPN Grátis do Flavinho**, toque no botão central de energia e confirme a permissão de VPN do sistema. Pronto! Sua conexão estará 100% criptografada.
-
----
-
-## ✨ Recursos Principais & Diferenciais
-
-- 🔘 **Conexão em 1 Toque**: Botão central neon animado com indicador pulso de sinal para conectar ou desconectar em milissegundos.
-- ⚡ **Seleção Inteligente de Servidor**: Detecta e conecta automaticamente ao servidor mais rápido e de menor latência.
-- 🌐 **Rede de Servidores Globais**: Troca de país em tempo real com um clique:
-  - 🇧🇷 Brasil (São Paulo)
-  - 🇺🇸 Estados Unidos (Miami)
-  - 🇩🇪 Alemanha (Frankfurt)
-  - 🇯🇵 Japão (Tóquio)
-  - 🇬🇧 Reino Unido (Londres)
-- 📊 **Monitoramento Avançado de Rede**:
-  - **IP Protegido** em tempo real
-  - Cronômetro de tempo de navegação segura
-  - Velocidade dinâmica de **Download e Upload** (Mbps)
-  - Criptografia de ponta a ponta (**WireGuard / AES-256**)
-- 🎨 **Design Neon Cyberpunk**: Cores vibrantes (Ciano, Verde, Roxo, Rosa), tema escuro nativo e animações fluidas a 60 fps.
-- 🔒 **Serviço de VPN Android Nativo (`VpnService`)**: Integração oficial e segura diretamente no sistema operacional Android.
-- 📱 **Otimizado para Dobráveis**: Compatível com telas externas de smartphones dobráveis (ex: Samsung Galaxy Z Flip Cover Display).
+* 🔒 **100% Grátis e Ilimitada:** Navegue sem restrições de franquia de dados ou limite de velocidade.
+* ⚡ **Servidores Rápidos no Brasil e no Mundo:** Baixa latência ideal para jogos (Free Fire, COD, Wild Rift), redes sociais e streaming em HD.
+* 🛡️ **Criptografia de Ponta a Ponta:** Proteja seus dados e senhas em redes Wi-Fi públicas e roteadores abertos.
+* 🛰️ **Múltiplos Protocolos Avançados:**
+  * **V2Ray / VMess / VLess / Trojan**
+  * **SSH Direct & Proxy SSL**
+  * **UDP Custom (Aceleração para jogos)**
+* 📱 **Suporte Especial ao Samsung Galaxy Z Flip 5:** Conecte ou desconecte a VPN diretamente pela tela de capa (Cover Screen) sem abrir o celular!
 
 ---
 
-## 🛠️ Arquitetura & Tecnologias
+## 📥 Como Baixar o APK da VPN Grátis
 
-```text
-com.meunovoapp.app
-├── model
-│   ├── VpnServer.kt          # Modelo de dados dos servidores (IP, Latência, Emoji)
-│   └── VpnState.kt           # Estado reativo da VPN e métricas de tráfego
-├── service
-│   └── NeonVpnService.kt     # Serviço Android VpnService com notificação contínua
-├── ui
-│   ├── components
-│   │   └── NeonComponents.kt # Componentes visuais Compose (Power Button, Selector, Cards)
-│   └── theme                 # Sistema de Cores Neon, Tipografia e Tema Cyberpunk
-├── viewmodel
-│   └── VpnViewModel.kt       # Gestão de estado reativa via StateFlow e Coroutines
-└── MainActivity.kt           # Gerenciador de permissões e ciclo de vida da Activity
-```
+Você pode baixar e instalar o arquivo `.apk` oficial diretamente das **Releases**:
 
-- **Linguagem**: Kotlin 1.9+
-- **UI Toolkit**: Jetpack Compose (Material 3)
-- **Gerenciamento de Estado**: MVVM + `StateFlow` + Kotlin Coroutines
-- **Motor VPN**: `android.net.VpnService`
-- **CI/CD**: GitHub Actions para compilação e publicação automática de APKs em Releases
+1. Clique na aba **[Releases](https://github.com/lokaovida-eng/MeuNovoApp/releases)**.
+2. Escolha a versão para o seu dispositivo:
+   * 📱 **`MeuNovoApp-Normal-release.apk`**: Para qualquer smartphone Android tradicional.
+   * 📲 **`MeuNovoApp-ZFlip-release.apk`**: Para aparelhos dobráveis (Samsung Galaxy Z Flip 5).
+3. Abra o arquivo `.apk` no seu celular e conclua a instalação!
 
 ---
 
-## ⚙️ Como Compilar o Código Fonte Localmente
-
-Se você é desenvolvedor e deseja compilar o projeto pelo Android Studio ou linha de comando:
+## 🛠️ Como Compilar o Projeto (Android Studio)
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/lokaovida-eng/MeuNovoApp.git
-cd MeuNovoApp
+# Compilar versão padrão para smartphones
+./gradlew assembleNormalRelease
 
-# 2. Compilar o APK
-./gradlew assembleDebug
-
-# O APK será gerado em: app/build/outputs/apk/debug/VpnGratisDoFlavinho-v1.0.0-debug.apk
+# Compilar versão especial para Galaxy Z Flip (Cover Screen)
+./gradlew assembleZflipRelease
 ```
 
 ---
 
-## 📄 Licença
+## 🔍 Palavras-Chave (SEO / Pesquisa no Google)
 
-Este projeto está sob a licença [MIT](LICENSE). Desenvolvido com padrões profissionais de software.
+`VPN Grátis` • `VPN Grátis Android` • `VPN Ilimitada` • `VPN Brasil` • `Baixar VPN Grátis` • `Servidor VPN Grátis` • `V2Ray Android` • `SSH VPN` • `VPN para Jogos` • `VPN Samsung Z Flip`
+
+---
+
+## 📜 Licença
+
+Desenvolvido para oferecer privacidade, segurança e liberdade de conexão na internet.

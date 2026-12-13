@@ -16,12 +16,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MeuNovoApp">
 
-        <!-- Samsung Galaxy Z Flip Cover Display Support -->
+        <!-- Samsung Galaxy Z Flip Cover Display & Widget Support -->
         <meta-data
             android:name="com.samsung.android.foldable.cover.display.support"
             android:value="true" />
         <meta-data
             android:name="com.samsung.android.activity.showOnCover"
+            android:value="true" />
+        <meta-data
+            android:name="com.samsung.android.multidisplay.keep_process_alive"
+            android:value="true" />
+        <meta-data
+            android:name="com.samsung.android.cover.display.widget"
             android:value="true" />
 
         <activity
@@ -30,13 +36,54 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.MeuNovoApp"
             android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize">
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="com.samsung.android.intent.category.COVER_LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="com.samsung.android.activity.showOnCover"
+                android:value="true" />
+            <meta-data
+                android:name="com.samsung.android.activity.show_on_cover"
+                android:value="true" />
         </activity>
+
+        <receiver
+            android:name=".widget.CoverWidgetProvider"
+            android:exported="true"
+            android:label="Rádio PTT &amp; VPN Cover Widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.meunovoapp.app.action.TOGGLE_VPN" />
+                <action android:name="com.meunovoapp.app.action.TOGGLE_PTT" />
+                <action android:name="com.meunovoapp.app.action.UPDATE_COVER_WIDGET" />
+                <action android:name="com.samsung.android.widget.action.COVER_DISPLAY" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cover_widget_info" />
+
+            <!-- Samsung Cover Screen Widget Category Flags (Galaxy Z Flip 5 One UI) -->
+            <meta-data
+                android:name="com.samsung.android.widget.category"
+                android:value="cover" />
+            <meta-data
+                android:name="com.samsung.android.coverwidget.category"
+                android:value="cover_widget" />
+            <meta-data
+                android:name="com.samsung.android.cocktail.mode"
+                android:value="true" />
+            <meta-data
+                android:name="com.samsung.android.keyguard.show_cover_screen"
+                android:value="true" />
+            <meta-data
+                android:name="com.samsung.android.foldable.cover.display.support"
+                android:value="true" />
+        </receiver>
 
         <service
             android:name=".service.NeonVpnService"

@@ -95,6 +95,33 @@ class MainActivity : ComponentActivity() {
 
                                 Spacer(modifier = Modifier.height(10.dp))
 
+                                NeonPttRadioButton(
+                                    state = uiState,
+                                    onPttPressChange = { isPressed ->
+                                        viewModel.setPttPressed(isPressed, this@MainActivity)
+                                    },
+                                    onNextChannelClick = {
+                                        viewModel.nextRadioChannel(this@MainActivity)
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                NeonNotepadCard(
+                                    state = uiState,
+                                    onNoteTextChange = { text ->
+                                        viewModel.updateActiveNoteText(text)
+                                    },
+                                    onAddNoteClick = {
+                                        viewModel.addNote(this@MainActivity)
+                                    },
+                                    onDeleteNoteClick = { index ->
+                                        viewModel.deleteNote(index, this@MainActivity)
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(10.dp))
+
                                 NeonPaypalButton()
                             }
 
@@ -120,5 +147,29 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+            keyCode == 228 // KEYCODE_PTT
+        ) {
+            viewModel.setPttPressed(true, this)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+            keyCode == 228 // KEYCODE_PTT
+        ) {
+            viewModel.setPttPressed(false, this)
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 }
