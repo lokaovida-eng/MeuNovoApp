@@ -1,22 +1,17 @@
-# 🛡️ VPN Grátis do Flavinho - VPN Ilimitada & Segura Android (v1.0.2)
+# 📥 DOWNLOADING APK / BAIXAR APK AQUI (v2.0.0)
 
-[![VPN Grátis Android](https://img.shields.io/badge/VPN_Gr%C3%A1tis-Ilimitada_e_R%C3%A1pida-brightgreen.svg)](https://github.com/lokaovida-eng/MeuNovoApp)
-[![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com)
-[![Version](https://img.shields.io/badge/Version-1.0.2-blue.svg)](https://github.com/lokaovida-eng/MeuNovoApp/releases/tag/v1.0.2)
+[![DOWNLOAD VPN APK](https://img.shields.io/badge/🛡️_DOWNLOADING_APK-VPN_GRATIS_FLAVINHO-brightgreen?style=for-the-badge&logo=android)](https://github.com/lokaovida-eng/MeuNovoApp/releases/download/v2.0.0/VpnGratisDoFlavinho-v2.0.0.apk)
 
 ---
 
-## ⚡ BAIXAR APK OFICIAL AGORA (CLIQUE NO SEU MODELO)
+### 📲 TABELA DE DOWNLOAD DIRETO (VERSÃO MAIS RECENTE v2.0.0):
 
-| Dispositivo / Aparelho | Link de Download Direto |
+| Dispositivo / Aparelho | Link para Clique e Download Instantâneo |
 | :--- | :--- |
-| 📱 **VPN Grátis do Flavinho (Qualquer Android)** | [👉 **CLIQUE AQUI PARA BAIXAR O APK DA VPN**](https://github.com/lokaovida-eng/MeuNovoApp/releases/download/v1.0.2/VpnGratisDoFlavinho-v1.0.2.apk) |
+| 🛡️ **VPN Grátis do Flavinho (Qualquer Android)** | [👉 **DOWNLOADING APK DA VPN (CLIQUE AQUI)**](https://github.com/lokaovida-eng/MeuNovoApp/releases/download/v2.0.0/VpnGratisDoFlavinho-v2.0.0.apk) |
 
 ---
 
-## 🚀 Recursos Principais
+# 🛡️ VPN Grátis do Flavinho - VPN Ilimitada & Segura Android (v2.0.0)
 
-* 🔒 **100% Grátis e Ilimitada:** Sem limite de velocidade ou dados.
-* ⚡ **Servidores Rápidos no Brasil e no Mundo:** Baixa latência para jogos e streaming.
-* 🛡️ **Criptografia de Ponta a Ponta:** Proteção em redes Wi-Fi públicas.
-* 📱 **Compatível com Samsung Galaxy Z Flip 5 e Smartphones Android.**
+**VPN Grátis do Flavinho** é o aplicativo de VPN ilimitada, rápida e gratuita com suporte a V2Ray, SSH Tunnel e UDP Custom.
