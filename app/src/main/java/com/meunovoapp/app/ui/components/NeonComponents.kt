@@ -2,12 +2,19 @@ package com.meunovoapp.app.ui.components
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,20 +24,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.ConnectionStatus
 import com.meunovoapp.app.model.VpnServer
 import com.meunovoapp.app.model.VpnState
@@ -44,7 +54,7 @@ fun NeonHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -55,7 +65,7 @@ fun NeonHeader(
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(NeonCyan.copy(alpha = 0.4f), NeonSurface)
+                            colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonSurface)
                         )
                     )
                     .border(1.5.dp, NeonCyan, CircleShape),
@@ -65,7 +75,7 @@ fun NeonHeader(
                     imageVector = Icons.Default.Lock,
                     contentDescription = "VPN Icon",
                     tint = NeonCyan,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -73,15 +83,15 @@ fun NeonHeader(
 
             Column {
                 Text(
-                    text = "VPN GRÁTIS DO FLAVINHO",
+                    text = "VPN & RÁDIO Z FLIP",
                     color = Color.White,
-                    fontSize = 17.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.sp
                 )
                 Text(
-                    text = "Proteção em 1 Clique",
-                    color = NeonCyan.copy(alpha = 0.8f),
+                    text = "Sistema Unificado • Alta Fidelidade",
+                    color = NeonTextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -128,6 +138,183 @@ fun NeonHeader(
 }
 
 @Composable
+fun NeonRadioModeSelector(
+    currentMode: RadioMode,
+    onModeSelected: (RadioMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val haptic = LocalHapticFeedback.current
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = NeonSurface),
+        border = BorderStroke(1.dp, NeonBorder),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Option 1: Wi-Fi Local
+            val isWifiSelected = currentMode == RadioMode.WIFI_LOCAL
+            val wifiScale by animateFloatAsState(
+                targetValue = if (isWifiSelected) 1.02f else 0.98f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "wifiScale"
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer {
+                        scaleX = wifiScale
+                        scaleY = wifiScale
+                    }
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        if (isWifiSelected) Brush.horizontalGradient(
+                            colors = listOf(NeonCyan.copy(alpha = 0.3f), NeonSurfaceCard)
+                        ) else Brush.linearGradient(colors = listOf(Color.Transparent, Color.Transparent))
+                    )
+                    .border(
+                        1.dp,
+                        if (isWifiSelected) NeonCyan else Color.Transparent,
+                        RoundedCornerShape(12.dp)
+                    )
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onModeSelected(RadioMode.WIFI_LOCAL)
+                    }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Wifi,
+                        contentDescription = "Wi-Fi Local",
+                        tint = if (isWifiSelected) NeonCyan else NeonTextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "RÁDIO WI-FI",
+                        color = if (isWifiSelected) Color.White else NeonTextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = if (isWifiSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            // Option 2: Internet Global
+            val isGlobalSelected = currentMode == RadioMode.INTERNET_GLOBAL
+            val globalScale by animateFloatAsState(
+                targetValue = if (isGlobalSelected) 1.02f else 0.98f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "globalScale"
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer {
+                        scaleX = globalScale
+                        scaleY = globalScale
+                    }
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        if (isGlobalSelected) Brush.horizontalGradient(
+                            colors = listOf(NeonPurple.copy(alpha = 0.3f), NeonSurfaceCard)
+                        ) else Brush.linearGradient(colors = listOf(Color.Transparent, Color.Transparent))
+                    )
+                    .border(
+                        1.dp,
+                        if (isGlobalSelected) NeonPurple else Color.Transparent,
+                        RoundedCornerShape(12.dp)
+                    )
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onModeSelected(RadioMode.INTERNET_GLOBAL)
+                    }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Public,
+                        contentDescription = "Internet Global",
+                        tint = if (isGlobalSelected) NeonPurple else NeonTextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "INTERNET GLOBAL",
+                        color = if (isGlobalSelected) Color.White else NeonTextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = if (isGlobalSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NeonAudioVisualizer(
+    audioLevel: Float,
+    isListeningOrTransmitting: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .height(24.dp)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val barCount = 7
+        val infiniteTransition = rememberInfiniteTransition(label = "WaveAnim")
+
+        for (i in 0 until barCount) {
+            val animPhase by infiniteTransition.animateFloat(
+                initialValue = 0.2f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(400 + i * 90, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "barPhase"
+            )
+
+            val baseHeight = if (isListeningOrTransmitting) {
+                (audioLevel * (0.5f + (i % 3) * 0.25f) + animPhase * 0.4f).coerceIn(0.15f, 1f)
+            } else {
+                0.15f
+            }
+
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .fillMaxHeight(baseHeight)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(
+                        if (isListeningOrTransmitting) {
+                            if (i % 2 == 0) NeonCyan else NeonGreen
+                        } else {
+                            NeonBorder
+                        }
+                    )
+            )
+        }
+    }
+}
+
+@Composable
 fun NeonPowerButton(
     status: ConnectionStatus,
     onPowerClick: () -> Unit,
@@ -135,27 +322,26 @@ fun NeonPowerButton(
 ) {
     val isConnected = status == ConnectionStatus.CONNECTED
     val isConnecting = status == ConnectionStatus.CONNECTING || status == ConnectionStatus.DISCONNECTING
+    val haptic = LocalHapticFeedback.current
 
-    // Animação de pulso neon
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val buttonScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "buttonScale"
+    )
+
     val infiniteTransition = rememberInfiniteTransition(label = "NeonPulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isConnected || isConnecting) 1.15f else 1.05f,
+        targetValue = if (isConnected || isConnecting) 1.12f else 1.04f,
         animationSpec = infiniteRepeatable(
             animation = tween(1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulseScale"
-    )
-
-    val glowAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = if (isConnected) 0.8f else 0.4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glowAlpha"
     )
 
     val mainColor = when (status) {
@@ -170,18 +356,23 @@ fun NeonPowerButton(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(240.dp)
+            modifier = Modifier
+                .size(220.dp)
+                .graphicsLayer {
+                    scaleX = buttonScale
+                    scaleY = buttonScale
+                }
         ) {
-            // Anel Externo Neon Brilhante com Pulso
+            // Anel Externo Neon Brilhante
             Box(
                 modifier = Modifier
-                    .size(220.dp)
+                    .size(200.dp)
                     .scale(pulseScale)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                mainColor.copy(alpha = glowAlpha * 0.5f),
+                                mainColor.copy(alpha = 0.35f),
                                 mainColor.copy(alpha = 0.05f),
                                 Color.Transparent
                             )
@@ -192,22 +383,26 @@ fun NeonPowerButton(
             // Anel Intermediário Neon
             Box(
                 modifier = Modifier
-                    .size(180.dp)
+                    .size(165.dp)
                     .clip(CircleShape)
                     .border(
-                        border = BorderStroke(3.dp, mainColor),
+                        border = BorderStroke(2.5.dp, mainColor.copy(alpha = 0.9f)),
                         shape = CircleShape
                     )
             )
 
             // Botão Central de Energia (Power Button)
             Surface(
-                onClick = onPowerClick,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onPowerClick()
+                },
+                interactionSource = interactionSource,
                 shape = CircleShape,
                 color = NeonSurfaceCard,
-                border = BorderStroke(2.dp, mainColor.copy(alpha = 0.8f)),
-                shadowElevation = 16.dp,
-                modifier = Modifier.size(150.dp)
+                border = BorderStroke(2.dp, mainColor),
+                shadowElevation = 14.dp,
+                modifier = Modifier.size(140.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -216,22 +411,22 @@ fun NeonPowerButton(
                     if (isConnecting) {
                         CircularProgressIndicator(
                             color = mainColor,
-                            strokeWidth = 4.dp,
-                            modifier = Modifier.size(70.dp)
+                            strokeWidth = 3.5.dp,
+                            modifier = Modifier.size(60.dp)
                         )
                     } else {
                         Icon(
                             imageVector = if (isConnected) Icons.Default.Check else Icons.Default.PlayArrow,
                             contentDescription = "Botão Conectar VPN",
                             tint = mainColor,
-                            modifier = Modifier.size(68.dp)
+                            modifier = Modifier.size(60.dp)
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Text(
             text = when (status) {
@@ -241,7 +436,7 @@ fun NeonPowerButton(
                 ConnectionStatus.DISCONNECTED -> "TOQUE PARA CONECTAR"
             },
             color = Color.White,
-            fontSize = 15.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp
         )
@@ -250,7 +445,7 @@ fun NeonPowerButton(
             text = if (isConnected) "Sua conexão está 100% criptografada" else "VPN mais próxima selecionada automaticamente",
             color = NeonTextSecondary,
             fontSize = 12.sp,
-            modifier = Modifier.padding(top = 4.dp)
+            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }
@@ -280,7 +475,7 @@ fun NeonServerSelectorCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = selectedServer.flagEmoji,
-                    fontSize = 28.sp
+                    fontSize = 26.sp
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
@@ -302,7 +497,6 @@ fun NeonServerSelectorCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Badge de Ping
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -322,7 +516,7 @@ fun NeonServerSelectorCard(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = "Conectar a outra VPN",
                     tint = NeonGreen,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -414,7 +608,7 @@ private fun NeonInfoCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(28.dp)
                     .clip(CircleShape)
                     .background(iconColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
@@ -423,7 +617,7 @@ private fun NeonInfoCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = iconColor,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(15.dp)
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -446,235 +640,6 @@ private fun NeonInfoCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NeonServerListBottomSheet(
-    servers: List<VpnServer>,
-    selectedServer: VpnServer,
-    onServerSelected: (VpnServer) -> Unit,
-    onDismiss: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = NeonSurface,
-        scrimColor = Color.Black.copy(alpha = 0.7f)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp, start = 20.dp, end = 20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "SELECIONAR OUTRA VPN",
-                    color = NeonCyan,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.sp
-                )
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Fechar",
-                        tint = Color.White
-                    )
-                }
-            }
-
-            Text(
-                text = "Escolha um servidor para conectar instantaneamente",
-                color = NeonTextSecondary,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(servers) { server ->
-                    val isSelected = server.id == selectedServer.id
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onServerSelected(server) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) NeonSurfaceCard else NeonBackground
-                        ),
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (isSelected) NeonGreen else NeonBorder
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = server.flagEmoji,
-                                    fontSize = 24.sp
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = server.name,
-                                            color = Color.White,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        if (server.isFastest) {
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = "⚡ RÁPIDO",
-                                                color = NeonYellow,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.ExtraBold
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = "${server.location} • ${server.ipAddress}",
-                                        color = NeonTextSecondary,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "${server.pingMs} ms",
-                                    color = if (server.pingMs < 50) NeonGreen else NeonCyan,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = "Selecionado",
-                                        tint = NeonGreen
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun NeonPaypalButton() {
-    val context = LocalContext.current
-    Button(
-        onClick = {
-            try {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("https://www.paypal.com/donate/?hosted_button_id=REPB3R2VW4AVA")
-                )
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .height(48.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFFFF0055)
-        ),
-        border = BorderStroke(1.dp, Color(0xFFFF6699))
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Apoiar Projeto no PayPal 💳",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-        }
-    }
-}
-
-@Composable
-fun NeonGithubFooter() {
-    val context = LocalContext.current
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/MeuNovoApp"))
-                context.startActivity(intent)
-            },
-        colors = CardDefaults.cardColors(containerColor = NeonSurface),
-        border = BorderStroke(1.dp, NeonBorder)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "GitHub Icon",
-                    tint = NeonCyan,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = "INTEGRADO AO GITHUB",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Código aberto • Projeto Profissional",
-                        color = NeonTextSecondary,
-                        fontSize = 10.sp
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "DOWNLOAD APK",
-                    color = NeonGreen,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Download APK",
-                    tint = NeonGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-    }
-}
-
 @Composable
 fun NeonPttRadioButton(
     state: VpnState,
@@ -682,13 +647,15 @@ fun NeonPttRadioButton(
     onNextChannelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
     val isTransmitting = state.isPttPressed
-    val mainColor = if (isTransmitting) NeonPink else NeonCyan
+    val isReceiving = state.isReceivingAudio
+    val mainColor = if (isTransmitting) NeonPink else if (isReceiving) NeonGreen else NeonCyan
 
     val infiniteTransition = rememberInfiniteTransition(label = "PttPulse")
     val pttScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isTransmitting) 1.15f else 1.02f,
+        targetValue = if (isTransmitting) 1.15f else if (isReceiving) 1.08f else 1.02f,
         animationSpec = infiniteRepeatable(
             animation = tween(600, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -702,7 +669,7 @@ fun NeonPttRadioButton(
             .padding(horizontal = 20.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(containerColor = NeonSurfaceCard),
-        border = BorderStroke(1.5.dp, if (isTransmitting) NeonPink else NeonCyan.copy(alpha = 0.7f)),
+        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.8f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
         Column(
@@ -720,24 +687,27 @@ fun NeonPttRadioButton(
                     Icon(
                         imageVector = Icons.Default.Radio,
                         contentDescription = "Rádio PTT",
-                        tint = NeonCyan,
+                        tint = mainColor,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "RÁDIO PTT (PRESSIONE PARA FALAR)",
+                        text = if (state.radioMode == RadioMode.WIFI_LOCAL) "RÁDIO PTT (WI-FI LOCAL)" else "RÁDIO INTERNET GLOBAL",
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.8.sp
                     )
                 }
 
                 Surface(
-                    onClick = onNextChannelClick,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onNextChannelClick()
+                    },
                     shape = RoundedCornerShape(8.dp),
                     color = NeonSurface,
-                    border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f))
+                    border = BorderStroke(1.dp, mainColor.copy(alpha = 0.6f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -760,9 +730,17 @@ fun NeonPttRadioButton(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Botão PTT (Press to Talk)
+            // Visualizador de Ondas de Áudio Realtime
+            NeonAudioVisualizer(
+                audioLevel = state.audioLevel,
+                isListeningOrTransmitting = isTransmitting || isReceiving
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Botão PTT Tactile (Press to Talk)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(110.dp)
@@ -784,7 +762,7 @@ fun NeonPttRadioButton(
 
                 Surface(
                     shape = CircleShape,
-                    color = if (isTransmitting) NeonPink.copy(alpha = 0.85f) else NeonSurface,
+                    color = if (isTransmitting) NeonPink.copy(alpha = 0.9f) else NeonSurface,
                     border = BorderStroke(2.5.dp, mainColor),
                     shadowElevation = 10.dp,
                     modifier = Modifier
@@ -792,8 +770,10 @@ fun NeonPttRadioButton(
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onPttPressChange(true)
                                     tryAwaitRelease()
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onPttPressChange(false)
                                 }
                             )
@@ -807,7 +787,7 @@ fun NeonPttRadioButton(
                             imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
                             contentDescription = "Pressione para falar",
                             tint = Color.White,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(38.dp)
                         )
                     }
                 }
@@ -816,15 +796,15 @@ fun NeonPttRadioButton(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = if (isTransmitting) "🎙️ TRANSMITINDO ÁUDIO..." else "SEGURE O BOTÃO OU VOLUME + / - PARA FALAR",
-                color = if (isTransmitting) NeonPink else NeonCyan,
+                text = if (isTransmitting) "🎙️ TRANSMITINDO ÁUDIO..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO DA RÁDIO..." else state.pttStatusMessage,
+                color = if (isTransmitting) NeonPink else if (isReceiving) NeonGreen else NeonCyan,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp
+                letterSpacing = 0.6.sp
             )
 
             Text(
-                text = "Funciona pressionando os botões físicos de volume do Z Flip 5 / Celular",
+                text = "Suporta botões de volume do Z Flip / Celular para acionar PTT",
                 color = NeonTextSecondary,
                 fontSize = 10.sp,
                 modifier = Modifier.padding(top = 2.dp)
@@ -873,7 +853,7 @@ fun NeonNotepadCard(
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.8.sp
                     )
                 }
 
@@ -885,7 +865,7 @@ fun NeonNotepadCard(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "Z FLIP 5 OK",
+                        text = "Z FLIP OK",
                         color = NeonPurple,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -893,7 +873,7 @@ fun NeonNotepadCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Input Field
             Row(
@@ -937,15 +917,14 @@ fun NeonNotepadCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // List of Notes
             if (state.notesList.isEmpty()) {
                 Text(
                     text = "Nenhuma nota salva. Adicione uma nota para visualizar na tela de capa.",
                     color = NeonTextSecondary,
                     fontSize = 11.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 6.dp)
                 )
             } else {
                 Column(
@@ -1001,4 +980,232 @@ fun NeonNotepadCard(
     }
 }
 
+@Composable
+fun NeonPaypalButton() {
+    val context = LocalContext.current
+    Button(
+        onClick = {
+            try {
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://www.paypal.com/donate/?hosted_button_id=REPB3R2VW4AVA")
+                )
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .height(46.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFFD81B60)
+        ),
+        border = BorderStroke(1.dp, Color(0xFFFF4081))
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Apoiar Projeto no PayPal 💳",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
+    }
+}
 
+@Composable
+fun NeonGithubFooter() {
+    val context = LocalContext.current
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/MeuNovoApp"))
+                context.startActivity(intent)
+            },
+        colors = CardDefaults.cardColors(containerColor = NeonSurface),
+        border = BorderStroke(1.dp, NeonBorder)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = "GitHub Icon",
+                    tint = NeonCyan,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "REPOSITÓRIO ÚNICO NO GITHUB",
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Código fonte unificado • App Z Flip completo",
+                        color = NeonTextSecondary,
+                        fontSize = 10.sp
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "DOWNLOAD APK",
+                    color = NeonGreen,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Download APK",
+                    tint = NeonGreen,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NeonServerListBottomSheet(
+    servers: List<VpnServer>,
+    selectedServer: VpnServer,
+    onServerSelected: (VpnServer) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = NeonSurface,
+        scrimColor = Color.Black.copy(alpha = 0.7f)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 32.dp, start = 20.dp, end = 20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "SELECIONAR SERVIDOR VPN",
+                    color = NeonCyan,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Fechar",
+                        tint = Color.White
+                    )
+                }
+            }
+
+            Text(
+                text = "Escolha um servidor para conectar instantaneamente",
+                color = NeonTextSecondary,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(servers) { server ->
+                    val isSelected = server.id == selectedServer.id
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onServerSelected(server) },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) NeonSurfaceCard else NeonBackground
+                        ),
+                        border = BorderStroke(
+                            1.5.dp,
+                            if (isSelected) NeonGreen else NeonBorder
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = server.flagEmoji,
+                                    fontSize = 24.sp
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = server.name,
+                                            color = Color.White,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        if (server.isFastest) {
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = "⚡ RÁPIDO",
+                                                color = NeonYellow,
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "${server.location} • ${server.ipAddress}",
+                                        color = NeonTextSecondary,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "${server.pingMs} ms",
+                                    color = if (server.pingMs < 50) NeonGreen else NeonCyan,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Selecionado",
+                                        tint = NeonGreen,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meunovoapp.app.audio.RadioAudioEngine
+import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.ConnectionStatus
 import com.meunovoapp.app.model.VpnServer
 import com.meunovoapp.app.model.VpnState
@@ -26,7 +28,9 @@ class VpnViewModel : ViewModel() {
     val showServerSheet: StateFlow<Boolean> = _showServerSheet.asStateFlow()
 
     val availableServers = VpnServer.DEFAULT_LIST
-    val radioChannels = listOf("CH-01 NEON FM", "CH-02 PTT VIP", "CH-03 FLAVINHO RADIO", "CH-04 CANAL LADO B")
+    val radioChannels = listOf("CH-01 NEON FM", "CH-02 PTT GLOBAL", "CH-03 FLAVINHO RADIO", "CH-04 CANAL LADO B")
+
+    private var audioEngine: RadioAudioEngine? = null
 
     init {
         // Observa o estado da VPN vindo do NeonVpnService
@@ -55,6 +59,41 @@ class VpnViewModel : ViewModel() {
         }
     }
 
+    fun initAudioEngine(context: Context) {
+        if (audioEngine != null) return
+        val engine = RadioAudioEngine(context.applicationContext)
+        audioEngine = engine
+
+        viewModelScope.launch {
+            engine.isTransmitting.collect { transmitting ->
+                _uiState.update { it.copy(isPttPressed = transmitting) }
+            }
+        }
+
+        viewModelScope.launch {
+            engine.isReceiving.collect { receiving ->
+                _uiState.update { it.copy(isReceivingAudio = receiving) }
+            }
+        }
+
+        viewModelScope.launch {
+            engine.audioLevel.collect { level ->
+                _uiState.update { it.copy(audioLevel = level) }
+            }
+        }
+
+        viewModelScope.launch {
+            engine.connectionStatus.collect { statusMsg ->
+                _uiState.update { it.copy(pttStatusMessage = statusMsg) }
+            }
+        }
+    }
+
+    fun setRadioMode(mode: RadioMode) {
+        _uiState.update { it.copy(radioMode = mode) }
+        audioEngine?.setMode(mode)
+    }
+
     fun prepareVpnIntent(context: Context): Intent? {
         return VpnService.prepare(context)
     }
@@ -71,7 +110,7 @@ class VpnViewModel : ViewModel() {
     fun connectVpn(context: Context) {
         viewModelScope.launch {
             _uiState.update { it.copy(status = ConnectionStatus.CONNECTING) }
-            delay(1200) // Simula handshake rápido Neon WireGuard
+            delay(1200)
 
             val intent = Intent(context, NeonVpnService::class.java).apply {
                 action = NeonVpnService.ACTION_START
@@ -102,7 +141,6 @@ class VpnViewModel : ViewModel() {
         _showServerSheet.value = false
 
         if (wasConnected) {
-            // Reconecta no novo servidor ("conectar a outra VPN")
             disconnectVpn(context)
             viewModelScope.launch {
                 delay(800)
@@ -126,8 +164,8 @@ class VpnViewModel : ViewModel() {
 
             while (_uiState.value.status == ConnectionStatus.CONNECTED) {
                 delay(2000)
-                val downSpeed = Random.nextFloat() * 45.0f + 15.0f // 15 a 60 Mbps
-                val upSpeed = Random.nextFloat() * 20.0f + 5.0f   // 5 a 25 Mbps
+                val downSpeed = Random.nextFloat() * 45.0f + 15.0f
+                val upSpeed = Random.nextFloat() * 20.0f + 5.0f
 
                 downloaded += (downSpeed * 1024 * 250).toLong()
                 uploaded += (upSpeed * 1024 * 120).toLong()
@@ -165,22 +203,27 @@ class VpnViewModel : ViewModel() {
     }
 
     fun setPttPressed(pressed: Boolean, context: Context? = null) {
-        if (_uiState.value.isPttPressed == pressed) return
-        _uiState.update {
-            it.copy(
-                isPttPressed = pressed,
-                pttStatusMessage = if (pressed) "TRANSMITINDO ÁUDIO DA RÁDIO... 🎙️" else "Pronto (Segure Vol+ ou Vol- para Falar)"
-            )
+        if (context != null) initAudioEngine(context)
+        if (pressed) {
+            audioEngine?.startTransmitting()
+        } else {
+            audioEngine?.stopTransmitting()
         }
+        _uiState.update { it.copy(isPttPressed = pressed) }
+
         if (context != null) {
             updateCoverWidgets(context)
         }
     }
 
     fun nextRadioChannel(context: Context? = null) {
+        if (context != null) initAudioEngine(context)
         val currentIdx = radioChannels.indexOf(_uiState.value.radioChannel)
         val nextIdx = (currentIdx + 1) % radioChannels.size
-        _uiState.update { it.copy(radioChannel = radioChannels[nextIdx]) }
+        val newChannel = radioChannels[nextIdx]
+        _uiState.update { it.copy(radioChannel = newChannel) }
+        audioEngine?.setChannel(newChannel)
+
         if (context != null) {
             updateCoverWidgets(context)
         }
@@ -225,5 +268,10 @@ class VpnViewModel : ViewModel() {
                 updateCoverWidgets(context)
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        audioEngine?.release()
     }
 }
