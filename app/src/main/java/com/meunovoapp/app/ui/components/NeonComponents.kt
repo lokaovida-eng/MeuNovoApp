@@ -86,7 +86,7 @@ fun RadioHeader(
 
             Column {
                 Text(
-                    text = "XFLIP RÁDIO PTT",
+                    text = "RÁDIO PTT Z FLIP",
                     color = Color.White,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,

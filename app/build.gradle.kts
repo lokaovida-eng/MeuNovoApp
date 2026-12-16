@@ -35,7 +35,7 @@ android {
         val variant = this
         variant.outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output.outputFileName = "XFlip-v${variant.versionName}-${variant.buildType.name}.apk"
+            output.outputFileName = "VpnGratisDoFlavinho-v${variant.versionName}-${variant.buildType.name}.apk"
         }
     }
     compileOptions {
