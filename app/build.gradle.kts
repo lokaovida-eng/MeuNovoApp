@@ -21,6 +21,21 @@ android {
         }
     }
 
+    flavorDimensions += "mode"
+
+    productFlavors {
+        create("radio") {
+            dimension = "mode"
+            applicationIdSuffix = ".radio"
+            resValue("string", "app_name", "Rádio PTT Z Flip")
+        }
+        create("vpn") {
+            dimension = "mode"
+            applicationIdSuffix = ".vpn"
+            resValue("string", "app_name", "VPN Grátis do Flavinho")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -33,9 +48,10 @@ android {
 
     applicationVariants.all {
         val variant = this
+        val flavorName = variant.flavorName.replaceFirstChar { it.uppercase() }
         variant.outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output.outputFileName = "VpnGratisDoFlavinho-v${variant.versionName}-${variant.buildType.name}.apk"
+            output.outputFileName = "${flavorName}App-v${variant.versionName}-${variant.buildType.name}.apk"
         }
     }
     compileOptions {
