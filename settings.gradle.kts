@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VpnGratisDoFlavinho"
+rootProject.name = "MeuNovoAppPlatform"
 include(":app")
