@@ -3,6 +3,7 @@ package com.meunovoapp.app
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,33 +15,20 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.meunovoapp.app.ui.components.*
 import com.meunovoapp.app.ui.theme.MeuNovoAppTheme
 import com.meunovoapp.app.ui.theme.NeonBackground
-import com.meunovoapp.app.viewmodel.VpnViewModel
+import com.meunovoapp.app.viewmodel.RadioViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: VpnViewModel by viewModels()
-
-    private val vpnPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            viewModel.connectVpn(this)
-        } else {
-            Toast.makeText(this, "Permissão da VPN necessária para conectar.", Toast.LENGTH_SHORT).show()
-        }
-    }
+    private val viewModel: RadioViewModel by viewModels()
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -62,7 +50,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             MeuNovoAppTheme {
                 val uiState by viewModel.uiState.collectAsState()
-                val showServerSheet by viewModel.showServerSheet.collectAsState()
 
                 Scaffold(
                     modifier = Modifier
@@ -87,16 +74,16 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Top
                             ) {
-                                NeonHeader(status = uiState.status)
+                                RadioHeader(state = uiState)
 
-                                NeonRadioModeSelector(
+                                RadioModeSelector(
                                     currentMode = uiState.radioMode,
                                     onModeSelected = { mode -> viewModel.setRadioMode(mode) }
                                 )
 
                                 Spacer(modifier = Modifier.height(4.dp))
 
-                                NeonPttRadioButton(
+                                RadioPttCard(
                                     state = uiState,
                                     onPttPressChange = { isPressed ->
                                         if (checkAndRequestAudioPermission()) {
@@ -110,12 +97,7 @@ class MainActivity : ComponentActivity() {
 
                                 Spacer(modifier = Modifier.height(4.dp))
 
-                                NeonNotepadCard(
-                                    state = uiState,
-                                    onNoteTextChange = { text -> viewModel.updateActiveNoteText(text) },
-                                    onAddNoteClick = { viewModel.addNote(this@MainActivity) },
-                                    onDeleteNoteClick = { index -> viewModel.deleteNote(index, this@MainActivity) }
-                                )
+                                RadioZFlipInfoCard()
                             }
                         } else {
                             // Layout Principal Responsivo (Tela Completa / Desdobrada)
@@ -127,30 +109,16 @@ class MainActivity : ComponentActivity() {
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    NeonHeader(status = uiState.status)
+                                    RadioHeader(state = uiState)
 
-                                    NeonRadioModeSelector(
+                                    RadioModeSelector(
                                         currentMode = uiState.radioMode,
                                         onModeSelected = { mode -> viewModel.setRadioMode(mode) }
                                     )
 
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    NeonPowerButton(
-                                        status = uiState.status,
-                                        onPowerClick = {
-                                            val prepareIntent = viewModel.prepareVpnIntent(this@MainActivity)
-                                            if (prepareIntent != null) {
-                                                vpnPermissionLauncher.launch(prepareIntent)
-                                            } else {
-                                                viewModel.toggleVpn(this@MainActivity)
-                                            }
-                                        }
-                                    )
-
                                     Spacer(modifier = Modifier.height(10.dp))
 
-                                    NeonPttRadioButton(
+                                    RadioPttCard(
                                         state = uiState,
                                         onPttPressChange = { isPressed ->
                                             if (checkAndRequestAudioPermission()) {
@@ -162,52 +130,23 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
 
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(10.dp))
 
-                                    NeonServerSelectorCard(
-                                        selectedServer = uiState.selectedServer,
-                                        onSelectServerClick = { viewModel.openServerSheet() }
+                                    RadioChannelSelectorGrid(
+                                        availableChannels = viewModel.availableChannels,
+                                        selectedChannel = uiState.radioChannel,
+                                        onChannelSelected = { channel ->
+                                            viewModel.selectChannel(channel)
+                                        }
                                     )
 
                                     Spacer(modifier = Modifier.height(8.dp))
 
-                                    NeonInfoGrid(
-                                        state = uiState,
-                                        onFormatDuration = { viewModel.formatDuration(it) }
-                                    )
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    NeonNotepadCard(
-                                        state = uiState,
-                                        onNoteTextChange = { text -> viewModel.updateActiveNoteText(text) },
-                                        onAddNoteClick = { viewModel.addNote(this@MainActivity) },
-                                        onDeleteNoteClick = { index -> viewModel.deleteNote(index, this@MainActivity) }
-                                    )
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    NeonPaypalButton()
+                                    RadioZFlipInfoCard()
                                 }
 
-                                NeonGithubFooter()
+                                RadioGithubFooter()
                             }
-                        }
-
-                        if (showServerSheet) {
-                            NeonServerListBottomSheet(
-                                servers = viewModel.availableServers,
-                                selectedServer = uiState.selectedServer,
-                                onServerSelected = { server ->
-                                    val prepareIntent = viewModel.prepareVpnIntent(this@MainActivity)
-                                    if (prepareIntent != null) {
-                                        vpnPermissionLauncher.launch(prepareIntent)
-                                    } else {
-                                        viewModel.selectServer(server, this@MainActivity)
-                                    }
-                                },
-                                onDismiss = { viewModel.closeServerSheet() }
-                            )
                         }
                     }
                 }
@@ -228,10 +167,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
-            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
-            keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == KeyEvent.KEYCODE_HEADSETHOOK ||
             keyCode == 228 // KEYCODE_PTT
         ) {
             if (checkAndRequestAudioPermission()) {
@@ -242,10 +181,10 @@ class MainActivity : ComponentActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
-            keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
-            keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == KeyEvent.KEYCODE_HEADSETHOOK ||
             keyCode == 228 // KEYCODE_PTT
         ) {
             if (checkAndRequestAudioPermission()) {
