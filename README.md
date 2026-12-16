@@ -1,46 +1,49 @@
-# 📻 🛡️ VPN & Rádio PTT Z Flip - Aplicativo Único Unificado
+# 📻 🛡️ Repositório Oficial - Rádio PTT Z Flip & VPN Grátis do Flavinho
 
-[![DOWNLOAD APK](https://img.shields.io/badge/📲_DOWNLOAD_APK-VERSAO_UNIFICADA-00E5FF?style=for-the-badge&logo=android)](https://github.com/lokaovida-eng/MeuNovoApp/releases)
-
-Este repositório contém o **aplicativo unificado** que consolida os 3 aplicativos em um único repositório no GitHub e gera um **único APK** totalmente responsivo e adaptativo.
+[![DOWNLOAD APK](https://img.shields.io/badge/📲_DOWNLOAD_APK-REPOSITORIO_OFICIAL-00E5FF?style=for-the-badge&logo=android)](https://github.com/lokaovida-eng/MeuNovoApp/releases)
 
 ---
 
-## 🚀 Principais Recursos e Melhorias de Qualidade
+## 📲 Links Diretos de Download dos Aplicativos (APK)
 
-### 1. 📻 Seletor Superior de Modo de Rádio
-- **📻 Rádio Wi-Fi (Rede Local Subnet)**: Transmissão PTT em tempo real via UDP Multicast (`239.255.255.250:9999`) sem necessidade de conexão com a internet pública.
-- **🌍 Rádio Internet Global**: Conexão com a rede global pública de streaming de rádio e salas PTT mundiais.
-
-### 2. 🎙️ Motor de Áudio de Alta Fidelidade (Audio Engine Overhaul)
-- **Latência Ultra Baixa & Sem Picotados**: Implementado Jitter Buffer dinâmico com processamento PCM 16-bit 16kHz Mono em tempo real.
-- **Aumento de Volume (Volume Booster)**: Aplicado ganho digital de 2.8x com proteção de corte para resolver volume baixo.
-- **Filtro de Ruído & Eco**: Ativação automática de `NoiseSuppressor` e `AutomaticGainControl` (AGC) do sistema Android.
-- **Visualizador de Ondas**: Indicador visual dinâmico que responde em tempo real à amplitude de voz e recebimento de áudio.
-
-### 3. 📱 Design Adaptativo para Samsung Galaxy Z Flip & Qualquer Tela
-- **Detecção Dinâmica de Tela**: Ajusta automaticamente a interface para telas pequenas como a **Tela de Capa (Cover Display do Z Flip)** ou telas desdobradas grandes.
-- **Suporte a Botões Físicos**: Acione o PTT segurando os botões físicos de **Volume +** ou **Volume -** do Z Flip/smartphone.
-- **Cover Screen Widget**: Widget exclusivo de tela de capa para acionar a VPN e visualizar notas rápidas.
-
-### 4. 🎨 Tema Neon Profissional Refinado
-- Paleta em tom escuro sério e elegante (`#0A0E17` / `#121A29`) com acentos Neon vibrantes (`#00E5FF`, `#00E676`, `#7C4DFF`).
-- Animações táticas com escala de pressão suave e resposta háptica nos botões.
+| Aplicativo / Módulo | Descrição do App | Link de Download Direto (APK) |
+| :--- | :--- | :--- |
+| 📻 **Rádio PTT Z Flip** | Rádio Wi-Fi Subnet Local + Rádio Internet Global + Suporte ao Z Flip | [👉 **Baixar APK Rádio PTT Z Flip**](https://github.com/lokaovida-eng/MeuNovoApp/releases) |
+| 🛡️ **VPN Grátis do Flavinho** | VPN WireGuard com DNS Seguro e Roteamento para Não Derrubar a Internet | [👉 **Baixar APK VPN Grátis do Flavinho**](https://github.com/lokaovida-eng/MeuNovoApp/releases) |
 
 ---
 
-## 🛠️ Como Compilar o APK Unificado
+## 🚀 Recursos Principais e Melhorias de Qualidade
+
+### 1. 📻 Rádio PTT Unificada (Wi-Fi Local + Internet Global)
+- **Seletor no Topo**: Alterna instantaneamente entre **RÁDIO WI-FI LOCAL** (`239.255.255.250:9999`) e **INTERNET GLOBAL**.
+- **Motor de Áudio Low-Latency**: Fila de Jitter Buffer PCM 16-bit 16kHz que elimina engasgos, travamentos e áudio picotado.
+- **Volume Booster (2.8x Digital Gain)**: Amplificador de volume digital para áudio alto e limpo.
+- **Filtro de Ruído & Eco**: Ativação dos módulos `NoiseSuppressor` e `AutomaticGainControl` (AGC) do hardware Android.
+- **Visualizador de Ondas**: Indicador gráfico dinâmico de amplitude RMS em tempo real.
+
+### 2. 🛡️ VPN Grátis do Flavinho (Roteamento Corrigido)
+- **Roteamento Corrigido**: Adicionados os servidores de DNS `8.8.8.8` e `1.1.1.1` e a diretiva de bypass `addDisallowedApplication(packageName)`. A internet do celular **continua funcionando normalmente sem cair ou travar** quando a VPN é ativada!
+- **Servidores Rápidos**: Seleção instantânea de servidores otimizados com indicador de ping.
+
+### 3. 📱 Suporte ao Samsung Galaxy Z Flip & Botões Físicos
+- **Tela de Capa (Cover Display)**: Identificação automática de telas compactas (< 520dp) adaptando o layout para o visor externo do Galaxy Z Flip.
+- **Acionamento Físico de PTT**: Segure os botões físicos de **Volume +** ou **Volume -** do Z Flip para transmitir áudio na rádio.
+
+---
+
+## 🛠️ Como Compilar o Projeto
 
 ```bash
-# Compilar APK de depuração (Debug)
+# Compilar APK de Debug
 ./gradlew app:assembleDebug
 
-# O APK gerado estará disponível em:
+# O APK estará disponível em:
 app/build/outputs/apk/debug/VpnGratisDoFlavinho-v1.0.0-debug.apk
 ```
 
 ---
 
-## 📜 Licença e Repositório
+## 📜 Licença e Organização
 
-Catalogado e mantido como repositório único oficial no GitHub.
+Catalogado e mantido no repositório oficial no GitHub.

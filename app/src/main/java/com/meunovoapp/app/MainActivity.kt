@@ -24,11 +24,21 @@ import androidx.core.content.ContextCompat
 import com.meunovoapp.app.ui.components.*
 import com.meunovoapp.app.ui.theme.MeuNovoAppTheme
 import com.meunovoapp.app.ui.theme.NeonBackground
-import com.meunovoapp.app.viewmodel.RadioViewModel
+import com.meunovoapp.app.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: RadioViewModel by viewModels()
+    private val viewModel: MainViewModel by viewModels()
+
+    private val vpnPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            viewModel.connectVpn(this)
+        } else {
+            Toast.makeText(this, "Permissão da VPN necessária para conectar.", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -50,6 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MeuNovoAppTheme {
                 val uiState by viewModel.uiState.collectAsState()
+                val showServerSheet by viewModel.showServerSheet.collectAsState()
 
                 Scaffold(
                     modifier = Modifier
@@ -74,7 +85,7 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Top
                             ) {
-                                RadioHeader(state = uiState)
+                                AppHeader(state = uiState)
 
                                 RadioModeSelector(
                                     currentMode = uiState.radioMode,
@@ -97,6 +108,20 @@ class MainActivity : ComponentActivity() {
 
                                 Spacer(modifier = Modifier.height(4.dp))
 
+                                NeonPowerButton(
+                                    status = uiState.vpnStatus,
+                                    onPowerClick = {
+                                        val prepareIntent = viewModel.prepareVpnIntent(this@MainActivity)
+                                        if (prepareIntent != null) {
+                                            vpnPermissionLauncher.launch(prepareIntent)
+                                        } else {
+                                            viewModel.toggleVpn(this@MainActivity)
+                                        }
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
                                 RadioZFlipInfoCard()
                             }
                         } else {
@@ -109,14 +134,14 @@ class MainActivity : ComponentActivity() {
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    RadioHeader(state = uiState)
+                                    AppHeader(state = uiState)
 
                                     RadioModeSelector(
                                         currentMode = uiState.radioMode,
                                         onModeSelected = { mode -> viewModel.setRadioMode(mode) }
                                     )
 
-                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
 
                                     RadioPttCard(
                                         state = uiState,
@@ -130,7 +155,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
 
-                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
 
                                     RadioChannelSelectorGrid(
                                         availableChannels = viewModel.availableChannels,
@@ -142,11 +167,48 @@ class MainActivity : ComponentActivity() {
 
                                     Spacer(modifier = Modifier.height(8.dp))
 
+                                    NeonPowerButton(
+                                        status = uiState.vpnStatus,
+                                        onPowerClick = {
+                                            val prepareIntent = viewModel.prepareVpnIntent(this@MainActivity)
+                                            if (prepareIntent != null) {
+                                                vpnPermissionLauncher.launch(prepareIntent)
+                                            } else {
+                                                viewModel.toggleVpn(this@MainActivity)
+                                            }
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    NeonServerSelectorCard(
+                                        selectedServer = uiState.selectedServer,
+                                        onSelectServerClick = { viewModel.openServerSheet() }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+
                                     RadioZFlipInfoCard()
                                 }
 
-                                RadioGithubFooter()
+                                AppDownloadSectionFooter()
                             }
+                        }
+
+                        if (showServerSheet) {
+                            NeonServerListBottomSheet(
+                                servers = viewModel.availableServers,
+                                selectedServer = uiState.selectedServer,
+                                onServerSelected = { server ->
+                                    val prepareIntent = viewModel.prepareVpnIntent(this@MainActivity)
+                                    if (prepareIntent != null) {
+                                        vpnPermissionLauncher.launch(prepareIntent)
+                                    } else {
+                                        viewModel.selectServer(server, this@MainActivity)
+                                    }
+                                },
+                                onDismiss = { viewModel.closeServerSheet() }
+                            )
                         }
                     }
                 }
