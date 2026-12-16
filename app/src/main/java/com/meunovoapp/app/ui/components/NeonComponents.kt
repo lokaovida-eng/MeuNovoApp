@@ -95,7 +95,7 @@ fun AppHeader(
 
             Column {
                 Text(
-                    text = "VPN GRÁTIS DO FLAVINHO",
+                    text = "MEU NOVO APP",
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
