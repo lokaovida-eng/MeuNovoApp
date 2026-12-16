@@ -2,14 +2,20 @@ package com.meunovoapp.app.ui.components
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,7 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.RadioState
-import com.meunovoapp.app.ui.theme.*
+import com.meunovoapp.app.ui.theme.NeonBorder
+import com.meunovoapp.app.ui.theme.NeonCyan
+import com.meunovoapp.app.ui.theme.NeonGreen
+import com.meunovoapp.app.ui.theme.NeonPink
+import com.meunovoapp.app.ui.theme.NeonPurple
+import com.meunovoapp.app.ui.theme.NeonSurface
+import com.meunovoapp.app.ui.theme.NeonSurfaceCard
+import com.meunovoapp.app.ui.theme.NeonTextSecondary
 
 @Composable
 fun RadioHeader(
@@ -72,7 +86,7 @@ fun RadioHeader(
 
             Column {
                 Text(
-                    text = "RÁDIO PTT Z FLIP",
+                    text = "XFLIP RÁDIO PTT",
                     color = Color.White,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -492,7 +506,7 @@ fun RadioChannelSelectorGrid(
             .padding(horizontal = 20.dp, vertical = 6.dp)
     ) {
         Text(
-            text = "CANANIS DE RÁDIO DISPONÍVEIS",
+            text = "CANAIS DE RÁDIO DISPONÍVEIS",
             color = NeonCyan,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
@@ -636,7 +650,7 @@ fun RadioGithubFooter() {
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "REPOSITÓRIO OFICIAL RÁDIO PTT",
+                        text = "REPOSITÓRIO OFICIAL XFLIP RÁDIO",
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold

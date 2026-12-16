@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">VPN Grátis do Flavinho</string>
-    <string name="app_full_title">VPN Grátis do Flavinho</string>
-    <string name="app_subtitle">Conexão Ultrarrápida &amp; Segura</string>
+    <string name="app_name">XFlip</string>
+    <string name="app_full_title">XFlip - Rádio PTT &amp; Z Flip</string>
+    <string name="app_subtitle">Wi-Fi Subnet &amp; Internet Global</string>
     <string name="status_protected">PROTEGIDO</string>
     <string name="status_connecting">CONECTANDO...</string>
     <string name="status_disconnecting">DESCONECTANDO...</string>
@@ -9,5 +9,5 @@
     <string name="btn_touch_to_connect">TOQUE PARA CONECTAR</string>
     <string name="btn_connected">CONECTADO AO SERVIDOR</string>
     <string name="download_apk">Baixar APK Oficial</string>
-    <string name="widget_description">Widget da Rádio PTT &amp; VPN para Tela de Capa Z Flip 5</string>
+    <string name="widget_description">Widget XFlip para Tela de Capa Z Flip</string>
 </resources>
