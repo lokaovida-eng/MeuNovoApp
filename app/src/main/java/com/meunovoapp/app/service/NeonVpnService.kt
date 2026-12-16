@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.meunovoapp.app.MainActivity
 import com.meunovoapp.app.R
@@ -54,16 +55,23 @@ class NeonVpnService : VpnService() {
 
         serviceScope.launch {
             try {
-                // Configura a interface TUN do Android para simular/conectar a VPN
+                // Configura interface TUN garantindo acesso continuo a internet
                 val builder = Builder()
                 builder.setSession("VPN Grátis do Flavinho")
                     .addAddress("10.8.0.2", 24)
-                    .addRoute("0.0.0.0", 0)
+                    .addDnsServer("8.8.8.8")
+                    .addDnsServer("1.1.1.1")
                     .setMtu(1500)
+
+                // Isola a propria aplicacao para nao bloquear trafego de rede e permitir conexoes diretas
+                try {
+                    builder.addDisallowedApplication(packageName)
+                } catch (e: Exception) {
+                    Log.e("NeonVpnService", "Erro ao desabilitar aplicativo da VPN: ${e.message}")
+                }
 
                 vpnInterface = builder.establish()
 
-                // Mantém a VPN ativa enviando estatísticas simuladas
                 var seconds = 0L
                 while (isRunning) {
                     delay(1000)
@@ -71,7 +79,7 @@ class NeonVpnService : VpnService() {
                     _vpnDurationSeconds.value = seconds
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("NeonVpnService", "Erro ao iniciar VPN: ${e.message}")
                 stopVpn()
             }
         }
