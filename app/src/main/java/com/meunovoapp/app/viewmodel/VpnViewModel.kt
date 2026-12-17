@@ -5,8 +5,6 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.meunovoapp.app.audio.RadioAudioEngine
-import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.ConnectionStatus
 import com.meunovoapp.app.model.VpnServer
 import com.meunovoapp.app.model.VpnState
@@ -17,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.random.Random
 
 class VpnViewModel : ViewModel() {
@@ -28,12 +27,8 @@ class VpnViewModel : ViewModel() {
     val showServerSheet: StateFlow<Boolean> = _showServerSheet.asStateFlow()
 
     val availableServers = VpnServer.DEFAULT_LIST
-    val radioChannels = listOf("CH-01 NEON FM", "CH-02 PTT GLOBAL", "CH-03 FLAVINHO RADIO", "CH-04 CANAL LADO B")
-
-    private var audioEngine: RadioAudioEngine? = null
 
     init {
-        // Observa o estado da VPN vindo do NeonVpnService
         viewModelScope.launch {
             NeonVpnService.isVpnActive.collect { active ->
                 if (active) {
@@ -59,41 +54,6 @@ class VpnViewModel : ViewModel() {
         }
     }
 
-    fun initAudioEngine(context: Context) {
-        if (audioEngine != null) return
-        val engine = RadioAudioEngine(context.applicationContext)
-        audioEngine = engine
-
-        viewModelScope.launch {
-            engine.isTransmitting.collect { transmitting ->
-                _uiState.update { it.copy(isPttPressed = transmitting) }
-            }
-        }
-
-        viewModelScope.launch {
-            engine.isReceiving.collect { receiving ->
-                _uiState.update { it.copy(isReceivingAudio = receiving) }
-            }
-        }
-
-        viewModelScope.launch {
-            engine.audioLevel.collect { level ->
-                _uiState.update { it.copy(audioLevel = level) }
-            }
-        }
-
-        viewModelScope.launch {
-            engine.connectionStatus.collect { statusMsg ->
-                _uiState.update { it.copy(pttStatusMessage = statusMsg) }
-            }
-        }
-    }
-
-    fun setRadioMode(mode: RadioMode) {
-        _uiState.update { it.copy(radioMode = mode) }
-        audioEngine?.setMode(mode)
-    }
-
     fun prepareVpnIntent(context: Context): Intent? {
         return VpnService.prepare(context)
     }
@@ -110,7 +70,7 @@ class VpnViewModel : ViewModel() {
     fun connectVpn(context: Context) {
         viewModelScope.launch {
             _uiState.update { it.copy(status = ConnectionStatus.CONNECTING) }
-            delay(1200)
+            delay(1000)
 
             val intent = Intent(context, NeonVpnService::class.java).apply {
                 action = NeonVpnService.ACTION_START
@@ -127,7 +87,7 @@ class VpnViewModel : ViewModel() {
     fun disconnectVpn(context: Context) {
         viewModelScope.launch {
             _uiState.update { it.copy(status = ConnectionStatus.DISCONNECTING) }
-            delay(500)
+            delay(400)
             val intent = Intent(context, NeonVpnService::class.java).apply {
                 action = NeonVpnService.ACTION_STOP
             }
@@ -143,7 +103,7 @@ class VpnViewModel : ViewModel() {
         if (wasConnected) {
             disconnectVpn(context)
             viewModelScope.launch {
-                delay(800)
+                delay(600)
                 connectVpn(context)
             }
         }
@@ -187,45 +147,9 @@ class VpnViewModel : ViewModel() {
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
         return if (hours > 0) {
-            String.format("%02d:%02d:%02d", hours, minutes, seconds)
+            String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
         } else {
-            String.format("%02d:%02d", minutes, seconds)
-        }
-    }
-
-    fun formatDataSize(bytes: Long): String {
-        val mb = bytes / (1024f * 1024f)
-        return if (mb >= 1024) {
-            String.format("%.2f GB", mb / 1024f)
-        } else {
-            String.format("%.1f MB", mb)
-        }
-    }
-
-    fun setPttPressed(pressed: Boolean, context: Context? = null) {
-        if (context != null) initAudioEngine(context)
-        if (pressed) {
-            audioEngine?.startTransmitting()
-        } else {
-            audioEngine?.stopTransmitting()
-        }
-        _uiState.update { it.copy(isPttPressed = pressed) }
-
-        if (context != null) {
-            updateCoverWidgets(context)
-        }
-    }
-
-    fun nextRadioChannel(context: Context? = null) {
-        if (context != null) initAudioEngine(context)
-        val currentIdx = radioChannels.indexOf(_uiState.value.radioChannel)
-        val nextIdx = (currentIdx + 1) % radioChannels.size
-        val newChannel = radioChannels[nextIdx]
-        _uiState.update { it.copy(radioChannel = newChannel) }
-        audioEngine?.setChannel(newChannel)
-
-        if (context != null) {
-            updateCoverWidgets(context)
+            String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
         }
     }
 
@@ -238,40 +162,5 @@ class VpnViewModel : ViewModel() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-    }
-
-    fun updateActiveNoteText(text: String) {
-        _uiState.update { it.copy(activeNoteText = text) }
-    }
-
-    fun addNote(context: Context? = null) {
-        val text = _uiState.value.activeNoteText.trim()
-        if (text.isNotEmpty()) {
-            _uiState.update {
-                it.copy(
-                    notesList = listOf(text) + it.notesList,
-                    activeNoteText = ""
-                )
-            }
-            if (context != null) {
-                updateCoverWidgets(context)
-            }
-        }
-    }
-
-    fun deleteNote(index: Int, context: Context? = null) {
-        val currentNotes = _uiState.value.notesList.toMutableList()
-        if (index in currentNotes.indices) {
-            currentNotes.removeAt(index)
-            _uiState.update { it.copy(notesList = currentNotes) }
-            if (context != null) {
-                updateCoverWidgets(context)
-            }
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        audioEngine?.release()
     }
 }

@@ -16,11 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,7 +25,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,10 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
-import com.meunovoapp.app.model.ConnectionStatus
 import com.meunovoapp.app.model.MainState
-import com.meunovoapp.app.model.VpnServer
-import com.meunovoapp.app.ui.theme.NeonBackground
 import com.meunovoapp.app.ui.theme.NeonBorder
 import com.meunovoapp.app.ui.theme.NeonCyan
 import com.meunovoapp.app.ui.theme.NeonGreen
@@ -57,7 +49,6 @@ import com.meunovoapp.app.ui.theme.NeonPurple
 import com.meunovoapp.app.ui.theme.NeonSurface
 import com.meunovoapp.app.ui.theme.NeonSurfaceCard
 import com.meunovoapp.app.ui.theme.NeonTextSecondary
-import com.meunovoapp.app.ui.theme.NeonYellow
 
 @Composable
 fun AppHeader(
@@ -66,18 +57,18 @@ fun AppHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonSurface)
+                            colors = listOf(NeonCyan.copy(alpha = 0.4f), NeonSurface)
                         )
                     )
                     .border(1.5.dp, NeonCyan, CircleShape),
@@ -85,24 +76,24 @@ fun AppHeader(
             ) {
                 Icon(
                     imageVector = Icons.Default.Radio,
-                    contentDescription = "App Icon",
+                    contentDescription = "Ícone do Rádio",
                     tint = NeonCyan,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column {
                 Text(
-                    text = "VPN GRÁTIS DO FLAVINHO",
+                    text = "RÁDIO PTT",
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = "Wi-Fi Subnet, Global & VPN WireGuard",
+                    text = "Wi-Fi Subnet & Internet Global",
                     color = NeonTextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
@@ -110,42 +101,32 @@ fun AppHeader(
             }
         }
 
-        val isVpnConnected = state.vpnStatus == ConnectionStatus.CONNECTED
+        val statusColor = if (state.isPttPressed) NeonPink else if (state.isReceivingAudio) NeonGreen else NeonCyan
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .background(
-                    if (isVpnConnected) NeonGreen.copy(alpha = 0.15f)
-                    else if (state.isPttPressed) NeonPink.copy(alpha = 0.15f)
-                    else NeonCyan.copy(alpha = 0.15f)
-                )
+                .background(statusColor.copy(alpha = 0.15f))
                 .border(
                     1.dp,
-                    if (isVpnConnected) NeonGreen
-                    else if (state.isPttPressed) NeonPink
-                    else NeonCyan.copy(alpha = 0.6f),
+                    statusColor.copy(alpha = 0.8f),
                     RoundedCornerShape(20.dp)
                 )
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = 10.dp, vertical = 5.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (isVpnConnected) NeonGreen
-                            else if (state.isPttPressed) NeonPink
-                            else NeonCyan
-                        )
+                        .background(statusColor)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isVpnConnected) "VPN ON"
-                    else if (state.isPttPressed) "TRANSMITINDO"
+                    text = if (state.isPttPressed) "TRANSMITINDO"
+                    else if (state.isReceivingAudio) "RECEBENDO"
                     else "SINTONIZADO",
                     color = Color.White,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -164,10 +145,10 @@ fun RadioModeSelector(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = NeonSurface),
         border = BorderStroke(1.dp, NeonBorder),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Row(
             modifier = Modifier
@@ -189,22 +170,22 @@ fun RadioModeSelector(
                         scaleX = wifiScale
                         scaleY = wifiScale
                     }
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(
                         if (isWifiSelected) Brush.horizontalGradient(
-                            colors = listOf(NeonCyan.copy(alpha = 0.3f), NeonSurfaceCard)
+                            colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonSurfaceCard)
                         ) else Brush.linearGradient(colors = listOf(Color.Transparent, Color.Transparent))
                     )
                     .border(
                         1.dp,
                         if (isWifiSelected) NeonCyan else Color.Transparent,
-                        RoundedCornerShape(12.dp)
+                        RoundedCornerShape(10.dp)
                     )
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onModeSelected(RadioMode.WIFI_LOCAL)
                     }
-                    .padding(vertical = 11.dp),
+                    .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,13 +193,13 @@ fun RadioModeSelector(
                         imageVector = Icons.Default.Wifi,
                         contentDescription = "Wi-Fi Local",
                         tint = if (isWifiSelected) NeonCyan else NeonTextSecondary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "RÁDIO WI-FI LOCAL",
+                        text = "WI-FI LOCAL",
                         color = if (isWifiSelected) Color.White else NeonTextSecondary,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (isWifiSelected) FontWeight.Bold else FontWeight.Medium
                     )
                 }
@@ -240,22 +221,22 @@ fun RadioModeSelector(
                         scaleX = globalScale
                         scaleY = globalScale
                     }
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(
                         if (isGlobalSelected) Brush.horizontalGradient(
-                            colors = listOf(NeonPurple.copy(alpha = 0.3f), NeonSurfaceCard)
+                            colors = listOf(NeonPurple.copy(alpha = 0.35f), NeonSurfaceCard)
                         ) else Brush.linearGradient(colors = listOf(Color.Transparent, Color.Transparent))
                     )
                     .border(
                         1.dp,
                         if (isGlobalSelected) NeonPurple else Color.Transparent,
-                        RoundedCornerShape(12.dp)
+                        RoundedCornerShape(10.dp)
                     )
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onModeSelected(RadioMode.INTERNET_GLOBAL)
                     }
-                    .padding(vertical = 11.dp),
+                    .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -263,13 +244,13 @@ fun RadioModeSelector(
                         imageVector = Icons.Default.Public,
                         contentDescription = "Internet Global",
                         tint = if (isGlobalSelected) NeonPurple else NeonTextSecondary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "INTERNET GLOBAL",
                         color = if (isGlobalSelected) Color.White else NeonTextSecondary,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (isGlobalSelected) FontWeight.Bold else FontWeight.Medium
                     )
                 }
@@ -286,9 +267,9 @@ fun RadioAudioVisualizer(
 ) {
     Row(
         modifier = modifier
-            .height(28.dp)
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+            .height(26.dp)
+            .padding(horizontal = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val barCount = 7
@@ -313,9 +294,9 @@ fun RadioAudioVisualizer(
 
             Box(
                 modifier = Modifier
-                    .width(5.dp)
+                    .width(4.5.dp)
                     .fillMaxHeight(baseHeight)
-                    .clip(RoundedCornerShape(2.5.dp))
+                    .clip(RoundedCornerShape(2.dp))
                     .background(
                         if (isListeningOrTransmitting) {
                             if (i % 2 == 0) NeonCyan else NeonGreen
@@ -343,7 +324,7 @@ fun RadioPttCard(
     val infiniteTransition = rememberInfiniteTransition(label = "PttPulse")
     val pttScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isTransmitting) 1.15f else if (isReceiving) 1.08f else 1.02f,
+        targetValue = if (isTransmitting) 1.12f else if (isReceiving) 1.06f else 1.02f,
         animationSpec = infiniteRepeatable(
             animation = tween(600, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -354,16 +335,16 @@ fun RadioPttCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(18.dp)),
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(containerColor = NeonSurfaceCard),
         border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.8f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
+                .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -376,13 +357,13 @@ fun RadioPttCard(
                         imageVector = Icons.Default.Radio,
                         contentDescription = "Rádio PTT",
                         tint = mainColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (state.radioMode == RadioMode.WIFI_LOCAL) "REDE SUBNET LOCAL" else "CANAL GLOBAL PTT",
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.8.sp
                     )
@@ -398,13 +379,13 @@ fun RadioPttCard(
                     border = BorderStroke(1.dp, mainColor.copy(alpha = 0.6f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = state.radioChannel,
                             color = NeonGreen,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -412,34 +393,34 @@ fun RadioPttCard(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Mudar Canal",
                             tint = NeonGreen,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             RadioAudioVisualizer(
                 audioLevel = state.audioLevel,
                 isListeningOrTransmitting = isTransmitting || isReceiving
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(130.dp)
+                modifier = Modifier.size(116.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(125.dp)
+                        .size(110.dp)
                         .scale(pttScale)
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    mainColor.copy(alpha = if (isTransmitting) 0.6f else 0.2f),
+                                    mainColor.copy(alpha = if (isTransmitting) 0.65f else 0.2f),
                                     Color.Transparent
                                 )
                             )
@@ -450,9 +431,9 @@ fun RadioPttCard(
                     shape = CircleShape,
                     color = if (isTransmitting) NeonPink.copy(alpha = 0.9f) else NeonSurface,
                     border = BorderStroke(2.5.dp, mainColor),
-                    shadowElevation = 12.dp,
+                    shadowElevation = 10.dp,
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(90.dp)
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
@@ -473,194 +454,28 @@ fun RadioPttCard(
                             imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
                             contentDescription = "Pressione para falar",
                             tint = Color.White,
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = if (isTransmitting) "🎙️ TRANSMITINDO ÁUDIO DA RÁDIO..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO EM TEMPO REAL..." else state.radioStatusMessage,
+                text = if (isTransmitting) "🎙️ TRANSMITINDO ÁUDIO..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
                 color = if (isTransmitting) NeonPink else if (isReceiving) NeonGreen else NeonCyan,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.6.sp
+                letterSpacing = 0.5.sp
             )
 
             Text(
-                text = "Segure os botões físicos de Volume + / - do Z Flip para falar",
+                text = "Segure o botão central ou botões de Volume para falar",
                 color = NeonTextSecondary,
                 fontSize = 10.sp,
                 modifier = Modifier.padding(top = 2.dp)
             )
-        }
-    }
-}
-
-@Composable
-fun NeonPowerButton(
-    status: ConnectionStatus,
-    onPowerClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val isConnected = status == ConnectionStatus.CONNECTED
-    val isConnecting = status == ConnectionStatus.CONNECTING || status == ConnectionStatus.DISCONNECTING
-    val haptic = LocalHapticFeedback.current
-
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val buttonScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "buttonScale"
-    )
-
-    val infiniteTransition = rememberInfiniteTransition(label = "NeonPulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (isConnected || isConnecting) 1.12f else 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
-    )
-
-    val mainColor = when (status) {
-        ConnectionStatus.CONNECTED -> NeonGreen
-        ConnectionStatus.CONNECTING, ConnectionStatus.DISCONNECTING -> NeonYellow
-        ConnectionStatus.DISCONNECTED -> NeonCyan
-    }
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = NeonSurfaceCard),
-        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.8f))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .scale(pulseScale)
-                        .clip(CircleShape)
-                        .background(mainColor.copy(alpha = 0.2f))
-                        .border(1.5.dp, mainColor, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isConnected) Icons.Default.Check else Icons.Default.Lock,
-                        contentDescription = "VPN Status",
-                        tint = mainColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = "SERVIÇO DE VPN WIREGUARD",
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (isConnected) "Conexão Criptografada e Ativa" else "Internet Protegida com DNS Seguro",
-                        color = NeonTextSecondary,
-                        fontSize = 10.sp
-                    )
-                }
-            }
-
-            Button(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onPowerClick()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isConnected) NeonPink else NeonGreen
-                ),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text(
-                    text = if (isConnected) "DESLIGAR" else "CONECTAR",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun NeonServerSelectorCard(
-    selectedServer: VpnServer,
-    onSelectServerClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable { onSelectServerClick() },
-        colors = CardDefaults.cardColors(containerColor = NeonSurface),
-        border = BorderStroke(1.dp, NeonBorder)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = selectedServer.flagEmoji,
-                    fontSize = 22.sp
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = selectedServer.name,
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "${selectedServer.location} • ${selectedServer.ipAddress}",
-                        color = NeonTextSecondary,
-                        fontSize = 10.sp
-                    )
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${selectedServer.pingMs} ms",
-                    color = NeonCyan,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = "Mudar VPN",
-                    tint = NeonGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
         }
     }
 }
@@ -674,217 +489,46 @@ fun RadioChannelSelectorGrid(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
         Text(
-            text = "CANAIS DE RÁDIO DISPONÍVEIS",
+            text = "CANAIS DE RÁDIO",
             color = NeonCyan,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 1.2.sp,
-            modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+            letterSpacing = 1.sp,
+            modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
         )
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            availableChannels.forEach { channel ->
+            availableChannels.take(4).forEach { channel ->
                 val isSelected = channel == selectedChannel
                 Card(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onChannelSelected(channel) },
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSelected) NeonSurfaceCard else NeonSurface
                     ),
                     border = BorderStroke(
-                        1.5.dp,
+                        1.dp,
                         if (isSelected) NeonGreen else NeonBorder
                     )
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Box(
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Radio,
-                                contentDescription = null,
-                                tint = if (isSelected) NeonGreen else NeonTextSecondary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = channel,
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = "Selecionado",
-                                tint = NeonGreen,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun RadioZFlipInfoCard() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(14.dp)),
-        colors = CardDefaults.cardColors(containerColor = NeonSurface),
-        border = BorderStroke(1.dp, NeonBorder)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(NeonPurple.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Smartphone,
-                    contentDescription = "Galaxy Z Flip",
-                    tint = NeonPurple,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = "SUPORTE TOTAL AO GALAXY Z FLIP",
-                    color = Color.White,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Abre na tela de capa externa • Acione o PTT pelos botões físicos de volume",
-                    color = NeonTextSecondary,
-                    fontSize = 10.sp
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NeonServerListBottomSheet(
-    servers: List<VpnServer>,
-    selectedServer: VpnServer,
-    onServerSelected: (VpnServer) -> Unit,
-    onDismiss: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = NeonSurface,
-        scrimColor = Color.Black.copy(alpha = 0.7f)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp, start = 20.dp, end = 20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "SELECIONAR SERVIDOR VPN",
-                    color = NeonCyan,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.sp
-                )
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Fechar",
-                        tint = Color.White
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(servers) { server ->
-                    val isSelected = server.id == selectedServer.id
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onServerSelected(server) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) NeonSurfaceCard else NeonBackground
-                        ),
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (isSelected) NeonGreen else NeonBorder
+                        Text(
+                            text = channel.replace(" NEON FM", "").replace(" PTT GLOBAL", ""),
+                            color = if (isSelected) NeonGreen else Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
                         )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = server.flagEmoji,
-                                    fontSize = 24.sp
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = server.name,
-                                        color = Color.White,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "${server.location} • ${server.ipAddress}",
-                                        color = NeonTextSecondary,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = "Selecionado",
-                                    tint = NeonGreen,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -898,107 +542,57 @@ fun AppDownloadSectionFooter() {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(14.dp)),
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(12.dp)),
         colors = CardDefaults.cardColors(containerColor = NeonSurface),
         border = BorderStroke(1.dp, NeonBorder)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp)
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "DOWNLOAD DIRETO DOS APLICATIVOS (APK)",
-                color = NeonCyan,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Radio,
+                    contentDescription = null,
+                    tint = NeonGreen,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "📻 Download APK Rádio PTT Z Flip",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
 
-            // Button 1: Download Rádio PTT Z Flip APK
             Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/MeuNovoApp/releases"))
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/RadioPTTZFlip/releases"))
                     context.startActivity(intent)
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp),
-                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = NeonSurfaceCard),
                 border = BorderStroke(1.dp, NeonGreen)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Radio,
-                            contentDescription = null,
-                            tint = NeonGreen,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "📻 Download Rádio PTT Z Flip",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "BAIXAR",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = NeonGreen
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         tint = NeonGreen,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Button 2: Download VPN Grátis do Flavinho APK
-            Button(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/MeuNovoApp/releases"))
-                    context.startActivity(intent)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = NeonSurfaceCard),
-                border = BorderStroke(1.dp, NeonCyan)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = NeonCyan,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "🛡️ Download VPN Grátis do Flavinho",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = NeonCyan,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(12.dp)
                     )
                 }
             }
