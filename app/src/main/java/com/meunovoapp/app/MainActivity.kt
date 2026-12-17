@@ -63,43 +63,49 @@ class MainActivity : ComponentActivity() {
                         val isCoverScreen = maxHeight < 520.dp
 
                         if (isCoverScreen) {
-                            // Layout Compacto Z Flip 5 (Tela de Capa - SEM ROLAGEM, TOTALMENTE VISÍVEL)
+                            // Layout Compacto Z Flip 5 (Tela de Capa - SEM ROLAGEM, 100% VISÍVEL NA TELA)
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(4.dp),
+                                    .padding(2.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                AppHeader(
-                                    state = uiState,
-                                    onOpenServerIpSettings = { viewModel.showServerIpDialog() }
-                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    AppHeader(
+                                        state = uiState,
+                                        compact = true,
+                                        onOpenServerIpSettings = { viewModel.showServerIpDialog() }
+                                    )
 
-                                RadioModeSelector(
-                                    currentMode = uiState.radioMode,
-                                    onModeSelected = { mode -> viewModel.setRadioMode(mode) }
-                                )
+                                    RadioModeSelector(
+                                        currentMode = uiState.radioMode,
+                                        onModeSelected = { mode -> viewModel.setRadioMode(mode) },
+                                        compact = true
+                                    )
 
-                                RadioPttCard(
-                                    state = uiState,
-                                    onPttPressChange = { isPressed ->
-                                        if (checkAndRequestAudioPermission()) {
-                                            viewModel.setPttPressed(isPressed, this@MainActivity)
-                                        }
-                                    },
-                                    onNextChannelClick = {
-                                        viewModel.nextRadioChannel(this@MainActivity)
-                                    }
-                                )
+                                    RadioPttCard(
+                                        state = uiState,
+                                        onPttPressChange = { isPressed ->
+                                            if (checkAndRequestAudioPermission()) {
+                                                viewModel.setPttPressed(isPressed, this@MainActivity)
+                                            }
+                                        },
+                                        onNextChannelClick = {
+                                            viewModel.nextRadioChannel(this@MainActivity)
+                                        },
+                                        compact = true
+                                    )
 
-                                RadioChannelSelectorGrid(
-                                    availableChannels = viewModel.availableChannels,
-                                    selectedChannel = uiState.radioChannel,
-                                    onChannelSelected = { channel ->
-                                        viewModel.selectChannel(channel)
-                                    }
-                                )
+                                    RadioChannelSelectorGrid(
+                                        availableChannels = viewModel.availableChannels,
+                                        selectedChannel = uiState.radioChannel,
+                                        onChannelSelected = { channel ->
+                                            viewModel.selectChannel(channel)
+                                        },
+                                        compact = true
+                                    )
+                                }
 
                                 PaypalDonateButton(compact = true)
                             }
@@ -115,6 +121,7 @@ class MainActivity : ComponentActivity() {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     AppHeader(
                                         state = uiState,
+                                        compact = false,
                                         onOpenServerIpSettings = { viewModel.showServerIpDialog() }
                                     )
 
@@ -122,7 +129,8 @@ class MainActivity : ComponentActivity() {
 
                                     RadioModeSelector(
                                         currentMode = uiState.radioMode,
-                                        onModeSelected = { mode -> viewModel.setRadioMode(mode) }
+                                        onModeSelected = { mode -> viewModel.setRadioMode(mode) },
+                                        compact = false
                                     )
 
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -136,7 +144,8 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onNextChannelClick = {
                                             viewModel.nextRadioChannel(this@MainActivity)
-                                        }
+                                        },
+                                        compact = false
                                     )
 
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -146,7 +155,8 @@ class MainActivity : ComponentActivity() {
                                         selectedChannel = uiState.radioChannel,
                                         onChannelSelected = { channel ->
                                             viewModel.selectChannel(channel)
-                                        }
+                                        },
+                                        compact = false
                                     )
                                 }
 

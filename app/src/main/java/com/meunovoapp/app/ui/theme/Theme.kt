@@ -2,6 +2,7 @@ package com.meunovoapp.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -41,7 +42,7 @@ fun MeuNovoAppTheme(
 
     MaterialTheme(
         colorScheme = TacticalColorScheme,
-        typography = com.meunovoapp.app.ui.theme.Typography,
+        typography = Typography(),
         content = content
     )
 }

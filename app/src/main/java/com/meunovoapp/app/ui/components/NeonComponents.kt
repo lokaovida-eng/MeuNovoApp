@@ -7,7 +7,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
@@ -47,19 +46,20 @@ import com.meunovoapp.app.ui.theme.*
 @Composable
 fun AppHeader(
     state: MainState,
+    compact: Boolean = false,
     onOpenServerIpSettings: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = if (compact) 2.dp else 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(if (compact) 32.dp else 38.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
@@ -74,35 +74,35 @@ fun AppHeader(
                     imageVector = Icons.Default.Radio,
                     contentDescription = "Ícone do Rádio Nextel",
                     tint = TacticalRedBright,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(if (compact) 16.dp else 18.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "RÁDIO PTT NEXTEL",
                         color = Color.White,
-                        fontSize = 15.sp,
+                        fontSize = if (compact) 12.sp else 14.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.2.sp
+                        letterSpacing = 1.sp
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Icon(
                         imageVector = Icons.Default.Settings,
-                        contentDescription = "Configurar IP do Servidor",
+                        contentDescription = "Configuração IP",
                         tint = TacticalRedBright,
                         modifier = Modifier
-                            .size(15.dp)
+                            .size(13.dp)
                             .clickable { onOpenServerIpSettings() }
                     )
                 }
                 Text(
-                    text = "Comunicador Tático Redside (${state.globalServerIp})",
+                    text = "Comunicador Tático Redside",
                     color = NeonTextSecondary,
-                    fontSize = 9.sp,
+                    fontSize = if (compact) 8.sp else 9.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -111,29 +111,29 @@ fun AppHeader(
         val statusColor = if (state.isPttPressed) TacticalRedBright else if (state.isReceivingAudio) TacticalGreen else TacticalAmber
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(statusColor.copy(alpha = 0.15f))
                 .border(
                     1.dp,
                     statusColor.copy(alpha = 0.8f),
-                    RoundedCornerShape(20.dp)
+                    RoundedCornerShape(16.dp)
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(7.dp)
+                        .size(6.dp)
                         .clip(CircleShape)
                         .background(statusColor)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = if (state.isPttPressed) "TRANSMITINDO"
                     else if (state.isReceivingAudio) "RECEBENDO"
                     else "SINTONIZADO",
                     color = Color.White,
-                    fontSize = 9.sp,
+                    fontSize = 8.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -148,6 +148,7 @@ fun AppHeader(
 fun RadioModeSelector(
     currentMode: RadioMode,
     onModeSelected: (RadioMode) -> Unit,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
@@ -156,17 +157,17 @@ fun RadioModeSelector(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = if (compact) 1.dp else 3.dp),
         colors = CardDefaults.cardColors(containerColor = TacticalSurface),
         border = BorderStroke(1.dp, TacticalBorder),
-        shape = RoundedCornerShape(26.dp)
+        shape = RoundedCornerShape(22.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp)
-                .height(44.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .padding(3.dp)
+                .height(if (compact) 34.dp else 40.dp)
+                .clip(RoundedCornerShape(20.dp))
                 .background(TacticalBackground)
         ) {
             val totalWidth = maxWidth
@@ -190,7 +191,7 @@ fun RadioModeSelector(
                     .width(halfWidth)
                     .fillMaxHeight()
                     .padding(2.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(18.dp))
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
@@ -200,9 +201,9 @@ fun RadioModeSelector(
                         )
                     )
                     .border(
-                        1.5.dp,
+                        1.2.dp,
                         activeColor,
-                        RoundedCornerShape(20.dp)
+                        RoundedCornerShape(18.dp)
                     )
             )
 
@@ -215,7 +216,7 @@ fun RadioModeSelector(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable {
                             if (!isWifiSelected) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -229,13 +230,13 @@ fun RadioModeSelector(
                             imageVector = Icons.Default.Wifi,
                             contentDescription = "Wi-Fi Local",
                             tint = if (isWifiSelected) TacticalRedBright else NeonTextMuted,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(if (compact) 13.dp else 15.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "WI-FI LOCAL",
                             color = if (isWifiSelected) Color.White else NeonTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = if (compact) 9.sp else 10.sp,
                             fontWeight = if (isWifiSelected) FontWeight.ExtraBold else FontWeight.SemiBold
                         )
                     }
@@ -246,7 +247,7 @@ fun RadioModeSelector(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .clickable {
                             if (isWifiSelected) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -260,13 +261,13 @@ fun RadioModeSelector(
                             imageVector = Icons.Default.Public,
                             contentDescription = "Internet Global",
                             tint = if (!isWifiSelected) TacticalRedBright else NeonTextMuted,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(if (compact) 13.dp else 15.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "INTERNET GLOBAL",
                             color = if (!isWifiSelected) Color.White else NeonTextMuted,
-                            fontSize = 11.sp,
+                            fontSize = if (compact) 9.sp else 10.sp,
                             fontWeight = if (!isWifiSelected) FontWeight.ExtraBold else FontWeight.SemiBold
                         )
                     }
@@ -280,13 +281,14 @@ fun RadioModeSelector(
 fun RadioAudioVisualizer(
     audioLevel: Float,
     isListeningOrTransmitting: Boolean,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
-            .height(24.dp)
+            .height(if (compact) 16.dp else 20.dp)
             .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val barCount = 11
@@ -311,7 +313,7 @@ fun RadioAudioVisualizer(
 
             Box(
                 modifier = Modifier
-                    .width(4.dp)
+                    .width(3.dp)
                     .fillMaxHeight(baseHeight)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
@@ -334,6 +336,7 @@ fun RadioPttCard(
     state: MainState,
     onPttPressChange: (Boolean) -> Unit,
     onNextChannelClick: () -> Unit,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
@@ -344,7 +347,7 @@ fun RadioPttCard(
     val infiniteTransition = rememberInfiniteTransition(label = "PttPulse")
     val pttScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isTransmitting) 1.10f else if (isReceiving) 1.05f else 1.02f,
+        targetValue = if (isTransmitting) 1.08f else if (isReceiving) 1.04f else 1.02f,
         animationSpec = infiniteRepeatable(
             animation = tween(650, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -352,19 +355,24 @@ fun RadioPttCard(
         label = "pttScale"
     )
 
+    val pttSize = if (compact) 85.dp else 110.dp
+    val outerSize = if (compact) 82.dp else 106.dp
+    val ringSize = if (compact) 68.dp else 88.dp
+    val innerSize = if (compact) 60.dp else 78.dp
+
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(18.dp)),
+            .padding(horizontal = 8.dp, vertical = if (compact) 1.dp else 3.dp)
+            .clip(RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(containerColor = TacticalSurfaceCard),
-        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.85f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        border = BorderStroke(1.2.dp, mainColor.copy(alpha = 0.85f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(if (compact) 8.dp else 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -377,15 +385,15 @@ fun RadioPttCard(
                         imageVector = Icons.Default.Radio,
                         contentDescription = "Rádio PTT",
                         tint = mainColor,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(if (compact) 14.dp else 16.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = if (state.radioMode == RadioMode.WIFI_LOCAL) "REDE SUBNET LOCAL" else "CANAL GLOBAL PTT",
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = if (compact) 9.sp else 10.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.8.sp
+                        letterSpacing = 0.6.sp
                     )
                 }
 
@@ -394,49 +402,50 @@ fun RadioPttCard(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onNextChannelClick()
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = TacticalSurface,
                     border = BorderStroke(1.dp, mainColor.copy(alpha = 0.7f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = state.radioChannel,
                             color = TacticalRedBright,
-                            fontSize = 11.sp,
+                            fontSize = if (compact) 9.sp else 10.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Mudar Canal",
                             tint = TacticalRedBright,
-                            modifier = Modifier.size(12.dp)
+                            modifier = Modifier.size(10.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(if (compact) 4.dp else 8.dp))
 
             RadioAudioVisualizer(
                 audioLevel = state.audioLevel,
-                isListeningOrTransmitting = isTransmitting || isReceiving
+                isListeningOrTransmitting = isTransmitting || isReceiving,
+                compact = compact
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (compact) 6.dp else 10.dp))
 
             // Botão PTT Tático Metálico Vermelho Nextel
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(120.dp)
+                modifier = Modifier.size(pttSize)
             ) {
                 // Brilho Pulsante Externo
                 Box(
                     modifier = Modifier
-                        .size(116.dp)
+                        .size(outerSize)
                         .scale(pttScale)
                         .clip(CircleShape)
                         .background(
@@ -452,7 +461,7 @@ fun RadioPttCard(
                 // Anel Metálico Relevo Vermelho Darkside
                 Box(
                     modifier = Modifier
-                        .size(96.dp)
+                        .size(ringSize)
                         .clip(CircleShape)
                         .background(
                             Brush.verticalGradient(
@@ -462,7 +471,7 @@ fun RadioPttCard(
                                 )
                             )
                         )
-                        .border(2.dp, mainColor, CircleShape),
+                        .border(1.5.dp, mainColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     // Botão Interno de Pressão PTT
@@ -470,7 +479,7 @@ fun RadioPttCard(
                         shape = CircleShape,
                         color = Color.Transparent,
                         modifier = Modifier
-                            .size(86.dp)
+                            .size(innerSize)
                             .clip(CircleShape)
                             .background(
                                 if (isTransmitting) {
@@ -510,12 +519,12 @@ fun RadioPttCard(
                                     imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
                                     contentDescription = "Pressione para falar",
                                     tint = Color.White,
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(if (compact) 26.dp else 32.dp)
                                 )
                                 Text(
                                     text = if (isTransmitting) "PTT ON" else "NEXTEL",
                                     color = Color.White,
-                                    fontSize = 9.sp,
+                                    fontSize = if (compact) 8.sp else 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 1.sp
                                 )
@@ -525,22 +534,24 @@ fun RadioPttCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (compact) 6.dp else 10.dp))
 
             Text(
                 text = if (isTransmitting) "🎙️ TRANSMITINDO VOZ PTT..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
                 color = if (isTransmitting) TacticalRedBright else if (isReceiving) TacticalGreen else TacticalRedBright,
-                fontSize = 11.sp,
+                fontSize = if (compact) 9.sp else 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
 
-            Text(
-                text = "Segure o PTT ou botões físicos de Volume para falar",
-                color = NeonTextSecondary,
-                fontSize = 9.sp,
-                modifier = Modifier.padding(top = 2.dp)
-            )
+            if (!compact) {
+                Text(
+                    text = "Segure o PTT ou botões físicos de Volume para falar",
+                    color = NeonTextSecondary,
+                    fontSize = 8.sp,
+                    modifier = Modifier.padding(top = 1.dp)
+                )
+            }
         }
     }
 }
@@ -549,25 +560,26 @@ fun RadioPttCard(
 fun RadioChannelSelectorGrid(
     availableChannels: List<String>,
     selectedChannel: String,
-    onChannelSelected: (String) -> Unit
+    onChannelSelected: (String) -> Unit,
+    compact: Boolean = false
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = if (compact) 1.dp else 2.dp)
     ) {
         Text(
             text = "CANAIS TÁTICOS (5 DISPONÍVEIS)",
             color = TacticalRedBright,
-            fontSize = 9.sp,
+            fontSize = if (compact) 8.sp else 9.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
+            letterSpacing = 0.8.sp,
+            modifier = Modifier.padding(bottom = 2.dp, start = 2.dp)
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             availableChannels.take(5).forEach { channel ->
                 val isSelected = channel == selectedChannel
@@ -587,13 +599,13 @@ fun RadioChannelSelectorGrid(
                     )
                 ) {
                     Box(
-                        modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp),
+                        modifier = Modifier.padding(vertical = if (compact) 5.dp else 6.dp, horizontal = 1.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (isVip) "CH-05 🔒" else channel.substringBefore(" "),
                             color = if (isSelected) TacticalRedBright else if (isVip) TacticalAmber else Color.White,
-                            fontSize = 9.sp,
+                            fontSize = if (compact) 8.sp else 9.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -603,18 +615,25 @@ fun RadioChannelSelectorGrid(
     }
 }
 
+/**
+ * Botão Estilo App Velocímetro - Apoiar Projeto no PayPal 💳
+ * Design compacto metálico com fundo degrade dourado/rubi, ícone de coração e brilho neon.
+ */
 @Composable
 fun PaypalDonateButton(
     compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = if (compact) 2.dp else 4.dp)
+            .clip(RoundedCornerShape(14.dp))
             .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 try {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
@@ -626,28 +645,67 @@ fun PaypalDonateButton(
                 }
             },
         colors = CardDefaults.cardColors(containerColor = TacticalSurfaceCard),
-        border = BorderStroke(1.dp, TacticalRedBright)
+        border = BorderStroke(
+            1.2.dp,
+            Brush.horizontalGradient(
+                colors = listOf(Color(0xFFFFD700), TacticalRedBright)
+            )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = if (compact) 4.dp else 6.dp, horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            Color(0xFF2A0815),
+                            Color(0xFF14040A)
+                        )
+                    )
+                )
+                .padding(vertical = if (compact) 6.dp else 8.dp, horizontal = 10.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Favorite,
-                contentDescription = "Doar PayPal",
-                tint = TacticalRedBright,
-                modifier = Modifier.size(if (compact) 12.dp else 15.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "APOIAR PROJETO NO PAYPAL 💳",
-                fontSize = if (compact) 9.sp else 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (compact) 18.dp else 22.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFFF0033).copy(alpha = 0.25f))
+                        .border(1.dp, Color(0xFFFFD700), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Favorite,
+                        contentDescription = "Doar PayPal",
+                        tint = Color(0xFFFFD700),
+                        modifier = Modifier.size(if (compact) 11.dp else 13.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Text(
+                    text = "APOIAR PROJETO NO PAYPAL 💳",
+                    fontSize = if (compact) 10.sp else 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    letterSpacing = 0.5.sp
+                )
+
+                Spacer(modifier = Modifier.width(4.dp))
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = TacticalRedBright,
+                    modifier = Modifier.size(if (compact) 11.dp else 13.dp)
+                )
+            }
         }
     }
 }
@@ -812,7 +870,7 @@ fun AppDownloadSectionFooter() {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(10.dp)),
         colors = CardDefaults.cardColors(containerColor = TacticalSurface),
         border = BorderStroke(1.dp, TacticalBorder)
@@ -820,7 +878,7 @@ fun AppDownloadSectionFooter() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -829,12 +887,12 @@ fun AppDownloadSectionFooter() {
                     imageVector = Icons.Default.Radio,
                     contentDescription = null,
                     tint = TacticalRedBright,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "📻 Download APK Rádio PTT v2.3.1 Pro",
-                    fontSize = 10.sp,
+                    text = "📻 Download APK Rádio PTT v2.4.2 Pro",
+                    fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -845,7 +903,7 @@ fun AppDownloadSectionFooter() {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/RadioPTTZFlip/releases"))
                     context.startActivity(intent)
                 },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                 shape = RoundedCornerShape(6.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = TacticalSurfaceCard),
                 border = BorderStroke(1.dp, TacticalRedBright)
@@ -853,16 +911,16 @@ fun AppDownloadSectionFooter() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "BAIXAR",
-                        fontSize = 9.sp,
+                        fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
                         color = TacticalRedBright
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(2.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         tint = TacticalRedBright,
-                        modifier = Modifier.size(11.dp)
+                        modifier = Modifier.size(10.dp)
                     )
                 }
             }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.FileInputStream
 
 class NeonVpnService : VpnService() {
 
@@ -55,13 +56,18 @@ class NeonVpnService : VpnService() {
 
         serviceScope.launch {
             try {
-                // Configura interface TUN garantindo acesso continuo a internet
+                // Configura interface TUN com allowBypass garantindo acesso continuo a internet
                 val builder = Builder()
                 builder.setSession("VPN Grátis do Flavinho")
                     .addAddress("10.8.0.2", 24)
                     .addDnsServer("8.8.8.8")
                     .addDnsServer("1.1.1.1")
                     .setMtu(1500)
+                    .allowBypass()
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    builder.setMetered(false)
+                }
 
                 // Isola a propria aplicacao para nao bloquear trafego de rede e permitir conexoes diretas
                 try {
@@ -71,6 +77,11 @@ class NeonVpnService : VpnService() {
                 }
 
                 vpnInterface = builder.establish()
+
+                // Thread TUN paralela para drenar pacotes e manter conexao de dados do celular online
+                launch {
+                    runTunProxyLoop()
+                }
 
                 var seconds = 0L
                 while (isRunning) {
@@ -82,6 +93,23 @@ class NeonVpnService : VpnService() {
                 Log.e("NeonVpnService", "Erro ao iniciar VPN: ${e.message}")
                 stopVpn()
             }
+        }
+    }
+
+    private fun runTunProxyLoop() {
+        val pfd = vpnInterface ?: return
+        try {
+            val inputStream = FileInputStream(pfd.fileDescriptor)
+            val buffer = ByteArray(32767)
+
+            while (isRunning) {
+                val length = inputStream.read(buffer)
+                if (length <= 0) {
+                    Thread.sleep(50)
+                }
+            }
+        } catch (e: Exception) {
+            Log.d("NeonVpnService", "Loop TUN finalizado: ${e.message}")
         }
     }
 
