@@ -715,7 +715,7 @@ fun AppDownloadSectionFooter() {
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "📻 Download APK Rádio PTT v2.2.2 Redside",
+                    text = "📻 Download APK Rádio PTT v2.3.0 Pro",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White

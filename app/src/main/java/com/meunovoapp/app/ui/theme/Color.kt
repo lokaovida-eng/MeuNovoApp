@@ -2,37 +2,37 @@ package com.meunovoapp.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Darkside Crimson Red Palette (ZERO BLUE / ZERO CYAN / ZERO ORANGE)
-val TacticalBackground = Color(0xFF080407)
-val TacticalSurface = Color(0xFF140811)
-val TacticalSurfaceCard = Color(0xFF1C0A19)
-val TacticalBorder = Color(0xFF3B1229)
+// Pure 100% AMOLED Black & Vivid RGB Neon Crimson Red Palette (ZERO BLUE / ZERO CYAN)
+val TacticalBackground = Color(0xFF000000) // 100% True AMOLED Black
+val TacticalSurface = Color(0xFF0A0307)     // Deep Darkside Onyx
+val TacticalSurfaceCard = Color(0xFF14050E) // Dark Crimson Metallic Card
+val TacticalBorder = Color(0xFF330B1E)      // Glowing RGB Crimson Border
 
-val TacticalRed = Color(0xFFFF1E56)
-val TacticalRedBright = Color(0xFFFF0033)
-val TacticalRedDark = Color(0xFF880022)
-val TacticalRedGlow = Color(0xFFFF2255)
+val TacticalRed = Color(0xFFFF0033)          // Vivid RGB Neon Red
+val TacticalRedBright = Color(0xFFFF1E56)    // Cyber Crimson Red
+val TacticalRedDark = Color(0xFF77001A)
+val TacticalRedGlow = Color(0xFFFF0055)
 
-val TacticalGreen = Color(0xFF00FF66) // Status LED only
+val TacticalGreen = Color(0xFF00FF66)        // Active LED Status Only
 val TacticalAmber = Color(0xFFFFC107)
 
 // Compatibility Aliases - All pointing to Crimson Reds!
-val TacticalCrimson = TacticalRed
-val TacticalCyan = TacticalRedBright // Replaced Cyan 100% with Bright Neon Red!
+val TacticalCrimson = TacticalRedBright
+val TacticalCyan = TacticalRed               // Replaced Cyan 100% with Vivid AMOLED Neon Red!
 
 val NeonBackground = TacticalBackground
 val NeonSurface = TacticalSurface
 val NeonSurfaceCard = TacticalSurfaceCard
 val NeonBorder = TacticalBorder
 
-val NeonRed = TacticalRedBright
+val NeonRed = TacticalRed
 val NeonPurple = Color(0xFFD50000)
 val NeonPink = Color(0xFFFF0055)
 val NeonGreen = TacticalGreen
 val NeonYellow = TacticalAmber
-val NeonOrange = TacticalRedBright
-val NeonCyan = TacticalRedBright
+val NeonOrange = TacticalRed
+val NeonCyan = TacticalRed
 
-val NeonTextPrimary = Color(0xFFF1F5F9)
+val NeonTextPrimary = Color(0xFFFFFFFF)     // Pure White for AMOLED
 val NeonTextSecondary = Color(0xFFE2B6C8)
-val NeonTextMuted = Color(0xFF995874)
+val NeonTextMuted = Color(0xFF884460)

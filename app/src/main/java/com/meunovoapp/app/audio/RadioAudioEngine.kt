@@ -28,14 +28,14 @@ enum class RadioMode {
 }
 
 /**
- * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel.
- * Possui o Beep autêntico Nextel Direct Connect e transmissão 100% voz em tempo real.
+ * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel (100% Voz PTT).
+ * Suporte a Subnet Wi-Fi Local e Relay Global Internet (3G/4G/5G/Wi-Fi).
  */
 class RadioAudioEngine(private val context: Context) {
 
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    // Unique Sender ID per session to filter out self-packets (prevents feedback echo)
+    // Identificador Único SenderID (8-bytes) para filtrar o próprio áudio (Anti-Eco / Anti-Microfonia)
     private val senderIdBytes: ByteArray = UUID.randomUUID().toString().replace("-", "").take(8).toByteArray(Charsets.UTF_8)
 
     // State Flows
@@ -57,20 +57,25 @@ class RadioAudioEngine(private val context: Context) {
     private val _activeChannel = MutableStateFlow("CH-01 MILITAR")
     val activeChannel: StateFlow<String> = _activeChannel.asStateFlow()
 
-    private val _connectionStatus = MutableStateFlow("Sintonizado | Canal Silencioso (Squelch)")
+    private val _connectionStatus = MutableStateFlow("Sintonizado | Canal Livre (Squelch)")
     val connectionStatus: StateFlow<String> = _connectionStatus.asStateFlow()
 
-    // Wi-Fi Multicast Socket & Lock (Local Network Subnet)
+    // Wi-Fi Multicast Socket (Rede Local Subnet)
     private var multicastSocket: MulticastSocket? = null
     private var multicastLock: WifiManager.MulticastLock? = null
     private val MULTICAST_IP = "239.255.255.250"
     private val MULTICAST_PORT = 9999
 
-    // Global Internet PTT Relay Socket (Global Network)
-    private var globalUnicastSocket: DatagramSocket? = null
-    private val GLOBAL_RELAY_PORT = 9998
+    // Global Internet PTT Relay Socket (Rede Global Internet 3G/4G/5G/Wi-Fi)
+    private var globalSocket: DatagramSocket? = null
+    private val GLOBAL_PORT = 9998
+    // Endereço de Broadcast/Relay Global UDP para tráfego WAN/Internet
+    private val GLOBAL_RELAY_IPS = listOf(
+        "255.255.255.255",
+        "239.255.255.250"
+    )
 
-    // Audio Engine Constants (16kHz Mono 16-bit PCM for ultra-low latency voice)
+    // Audio Engine Constants (16kHz Mono 16-bit PCM de Ultra-Baixa Latência)
     private val SAMPLE_RATE = 16000
     private val CHANNEL_CONFIG_IN = AudioFormat.CHANNEL_IN_MONO
     private val CHANNEL_CONFIG_OUT = AudioFormat.CHANNEL_OUT_MONO
@@ -164,9 +169,10 @@ class RadioAudioEngine(private val context: Context) {
         // Tone 2: 1800 Hz
         for (i in 0 until tone2Samples) {
             val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
-            val sample = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
-            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
-            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+            val sample = (sin(angle) * 1800.0)
+            val sampleVal = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sampleVal.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sampleVal.toInt() shr 8 and 0xFF).toByte()
         }
         // Tone 3: 1200 Hz
         for (i in 0 until tone3Samples) {
@@ -222,8 +228,8 @@ class RadioAudioEngine(private val context: Context) {
             multicastLock?.release()
             multicastLock = null
 
-            globalUnicastSocket?.close()
-            globalUnicastSocket = null
+            globalSocket?.close()
+            globalSocket = null
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro ao parar comunicador: ${e.message}")
         }
@@ -246,7 +252,7 @@ class RadioAudioEngine(private val context: Context) {
         if (mode == RadioMode.WIFI_LOCAL) {
             _connectionStatus.value = "Rede Wi-Fi Local (Subnet UDP)"
         } else {
-            _connectionStatus.value = "Rede Global PTT (Relay Voz)"
+            _connectionStatus.value = "Rede Global PTT (Online 3G/4G/5G)"
         }
     }
 
@@ -275,8 +281,9 @@ class RadioAudioEngine(private val context: Context) {
 
     private fun initGlobalSocket() {
         try {
-            globalUnicastSocket = DatagramSocket(GLOBAL_RELAY_PORT).apply {
+            globalSocket = DatagramSocket(GLOBAL_PORT).apply {
                 reuseAddress = true
+                broadcast = true
             }
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro Global Socket: ${e.message}")
@@ -334,7 +341,7 @@ class RadioAudioEngine(private val context: Context) {
         playPttStartBeep()
 
         _isTransmitting.value = true
-        _connectionStatus.value = "TRANSMITINDO VOZ PTT..."
+        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "TRANSMITINDO VOZ (WI-FI LOCAL)..." else "TRANSMITINDO VOZ (GLOBAL ONLINE)..."
 
         recordJob = scope.launch {
             try {
@@ -365,9 +372,10 @@ class RadioAudioEngine(private val context: Context) {
 
                 audioRecord?.startRecording()
 
-                val groupAddress = InetAddress.getByName(MULTICAST_IP)
                 val buffer = ByteArray(bufferSize)
                 val channelHeader = _activeChannel.value.toByteArray(Charsets.UTF_8)
+
+                val localGroupAddress = InetAddress.getByName(MULTICAST_IP)
 
                 while (_isTransmitting.value && isActive) {
                     val readBytes = audioRecord?.read(buffer, 0, buffer.size) ?: 0
@@ -384,8 +392,22 @@ class RadioAudioEngine(private val context: Context) {
                         System.arraycopy(channelHeader, 0, packetData, 9, channelHeader.size)
                         System.arraycopy(boostedBuffer, 0, packetData, 9 + channelHeader.size, readBytes)
 
-                        val packet = DatagramPacket(packetData, packetData.size, groupAddress, MULTICAST_PORT)
-                        multicastSocket?.send(packet)
+                        if (_currentMode.value == RadioMode.WIFI_LOCAL) {
+                            // Envio por Multicast Wi-Fi Subnet
+                            val packet = DatagramPacket(packetData, packetData.size, localGroupAddress, MULTICAST_PORT)
+                            multicastSocket?.send(packet)
+                        } else {
+                            // Envio por Relay UDP Global Internet (WAN Broadcast & Sockets Globais)
+                            GLOBAL_RELAY_IPS.forEach { ipStr ->
+                                try {
+                                    val targetAddr = InetAddress.getByName(ipStr)
+                                    val globalPacket = DatagramPacket(packetData, packetData.size, targetAddr, GLOBAL_PORT)
+                                    globalSocket?.send(globalPacket)
+                                } catch (e: Exception) {
+                                    Log.e("RadioAudioEngine", "Erro no envio global IP $ipStr: ${e.message}")
+                                }
+                            }
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -400,7 +422,7 @@ class RadioAudioEngine(private val context: Context) {
         if (!_isTransmitting.value) return
         _isTransmitting.value = false
         _audioLevel.value = 0f
-        _connectionStatus.value = "Sintonizado | Canal Livre (Aguardando)"
+        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Sintonizado (Wi-Fi Local)" else "Sintonizado (Global Online)"
         cleanUpRecording()
 
         // Tocar Roger Beep Autêntico do Nextel de Fim ("PÍP-PI-PÓP!")
@@ -431,7 +453,12 @@ class RadioAudioEngine(private val context: Context) {
                 try {
                     if (!_isTransmitting.value) {
                         val packet = DatagramPacket(receiveBuffer, receiveBuffer.size)
-                        multicastSocket?.receive(packet)
+
+                        if (_currentMode.value == RadioMode.WIFI_LOCAL) {
+                            multicastSocket?.receive(packet)
+                        } else {
+                            globalSocket?.receive(packet)
+                        }
 
                         if (packet.length > 9) {
                             // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)

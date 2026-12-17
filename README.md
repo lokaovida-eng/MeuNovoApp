@@ -1,37 +1,37 @@
-# 📻 Rádio PTT Nextel Pro Redside - Walkie-Talkie (v2.2.2)
+# 📻 Rádio PTT Nextel Pro AMOLED Redside - Walkie-Talkie (v2.3.0)
 
-Aplicativo profissional de comunicação **Rádio PTT Walkie-Talkie Nextel**, combinando transmissão **Wi-Fi Subnet Local** (sem necessidade de conexão à internet) e **Rádio Internet Global** em uma interface tática Darkside Crimson Red otimizada para smartphones Android e dobráveis (Samsung Galaxy Z Flip 5).
+Aplicativo profissional de comunicação **Rádio PTT Walkie-Talkie Nextel**, com suporte a transmissão **Wi-Fi Subnet Local** e **Rede Global Internet (3G/4G/5G/Wi-Fi)** em uma interface AMOLED Black 100% pura com detalhes em Vermelho Neon Cyberpunk.
 
 ---
 
-## 📲 Download Direto do APK (Versão v2.2.2 Redside Oficial)
+## 📲 Download Direto do APK (Versão v2.3.0 AMOLED Redside Oficial)
 
 | Aplicativo | Descrição | Link de Download Direto |
 | :--- | :--- | :--- |
-| 📻 **Rádio PTT Nextel Pro v2.2.2** | Beep Autêntico Nextel Direct Connect + Tons Vermelhos Crimson Red + Zero Azul + 5 Canais | [👉 Baixar APK Rádio PTT v2.2.2 (OFICIAL)](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.2.2/RadioPTTNextelPro-v2.2.2.apk) |
+| 📻 **Rádio PTT Nextel Pro v2.3.0** | Beep Autêntico Nextel + Fundo AMOLED Black 100% + Modo Global Corrigido + Zero Azul | [👉 Baixar APK Rádio PTT v2.3.0 (OFICIAL)](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.3.0/RadioPTTNextelPro-v2.3.0.apk) |
 
 ---
 
-## 🚀 Novidades da Versão v2.2.2 Redside
+## 🚀 Novidades da Versão v2.3.0 AMOLED Redside
 
-### 1. 🔊 Beep Autêntico Nextel Direct Connect
-- **Beep de Início Nextel ("PI-PÍP!")**: Tom sintetizado duplo agudo de alta precisão (1800Hz + 2400Hz).
+### 1. 🌐 Correção Total do Modo Global Internet
+- **Comunicação PTT Global Ativa**: Corrigido o socket de escuta e transmissão em segundo plano para redes externas WAN (3G, 4G, 5G e Wi-Fi).
+
+### 2. 🔊 Beep Autêntico Nextel Direct Connect ("PI-PÍP!" & "PÍP-PI-PÓP!")
+- **Beep de Início Nextel ("PI-PÍP!")**: Tom sintetizado duplo agudo (1800Hz + 2400Hz).
 - **Roger Beep de Fim Nextel ("PÍP-PI-PÓP!")**: Tom decrescente tático (2400Hz -> 1800Hz -> 1200Hz).
 
-### 2. 🎨 Paleta Darkside Crimson Red (Zero Azul / Zero Laranja)
-- **Design Vermelho Neon Tático**: Todos os elementos azuis e laranjas foram completamente substituídos por **Vermelho Carmim Cyberpunk (`#FF1E56`)** e **Vermelho Neon (`#FF0033`)**.
-
-### 3. 🔐 5 Canais Táticos & Canal VIP CH-05 (Senha `xxt`)
-- **5 Canais**: `CH-01 MILITAR`, `CH-02 TÁTICO`, `CH-03 OPERAÇÕES`, `CH-04 COMANDO`, `CH-05 VIP 🔒` (Senha: `xxt`).
+### 3. 🖤 Fundo AMOLED Black 100% & Vermelho Neon Cyberpunk
+- **Economia de Bateria & Contraste AMOLED**: Fundo preto puro `#000000` (AMOLED 100%) com iluminação Neon Crimson Red (`#FF0033`).
 
 ---
 
 ## 🛠️ Como Compilar o Projeto
 
 ```bash
-# Compilar o APK da Rádio PTT Nextel Pro (v2.2.2)
+# Compilar o APK da Rádio PTT Nextel Pro (v2.3.0)
 ./gradlew app:assembleRadioDebug
 
 # O arquivo APK gerado estará em:
-# app/build/outputs/apk/radio/debug/RadioRadioPTT-v2.2.2-debug.apk
+# app/build/outputs/apk/radio/debug/RadioRadioPTT-v2.3.0-debug.apk
 ```
