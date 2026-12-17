@@ -1,14 +1,14 @@
-# 📻 Rádio PTT Z Flip - Rádio Wi-Fi Local Subnet & Internet Global
+# 📻 Rádio PTT Z Flip 5 - Rádio Wi-Fi Local Subnet & Internet Global (Versão v2.1.0 Oficial)
 
-Aplicativo oficial da **Rádio PTT Z Flip**, combinando rádio comunicador **Wi-Fi Subnet Local** (comunicação direta sem precisar de internet) e **Rádio Internet Global** (streaming e canais públicos online) em um único aplicativo otimizado para celulares Android e dispositivos dobráveis (Samsung Galaxy Z Flip 5).
+Aplicativo oficial da **Rádio PTT Z Flip 5**, combinando rádio comunicador **Wi-Fi Subnet Local** (comunicação direta sem precisar de internet) e **Rádio Internet Global** (streaming e canais públicos online) em um único aplicativo otimizado para celulares Android e dispositivos dobráveis (Samsung Galaxy Z Flip 5).
 
 ---
 
-## 📲 Download Direto do APK Oficial (Versão v1.0.2 - Atualizada Agora)
+## 📲 Download Direto do APK Oficial (Versão v2.1.0 - Lançada Agora)
 
 | Aplicativo | Descrição | Download Direto (APK) |
 | :--- | :--- | :--- |
-| 📻 **Rádio PTT Z Flip v1.0.2** | Rádio Wi-Fi Subnet + Internet Global + Suporte Z Flip 5 + Senha xxt no CH-05 | [👉 Baixar APK Rádio PTT v1.0.2](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v1.0.2/RadioPTTZFlip-v1.0.2-debug.apk) |
+| 📻 **Rádio PTT Z Flip v2.1.0** | Versão Oficial Darkside RGB sem tom azul + 5 Canais + Senha xxt no CH-05 | [👉 Baixar APK Rádio PTT v2.1.0](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.1.0/RadioPTTZFlip-v2.1.0-DarksideRGB-xxt.apk) |
 
 ---
 
@@ -35,7 +35,7 @@ Aplicativo oficial da **Rádio PTT Z Flip**, combinando rádio comunicador **Wi-
 ./gradlew app:assembleRadioDebug
 
 # O arquivo APK estará disponível em:
-# app/build/outputs/apk/radio/debug/RadioPTTZFlip-v1.0.2-debug.apk
+# app/build/outputs/apk/radio/debug/RadioPTTZFlip-v2.1.0-DarksideRGB-xxt.apk
 ```
 
 ---
