@@ -97,9 +97,11 @@ class MainActivity : ComponentActivity() {
                                         viewModel.selectChannel(channel)
                                     }
                                 )
+
+                                PaypalDonateButton(compact = true)
                             }
                         } else {
-                            // Layout Principal Adaptativo (Tela Inteira) - SEM ROLAGEM, PADRÃO TÁTICO DARK
+                            // Layout Principal Adaptativo (Tela Inteira) - SEM ROLAGEM, PADRÃO TÁTICO DARK RED
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -142,7 +144,11 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                AppDownloadSectionFooter()
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    PaypalDonateButton(compact = false)
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    AppDownloadSectionFooter()
+                                }
                             }
                         }
 

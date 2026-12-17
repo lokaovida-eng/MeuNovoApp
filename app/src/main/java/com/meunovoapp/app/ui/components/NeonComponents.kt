@@ -42,19 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.MainState
-import com.meunovoapp.app.ui.theme.NeonTextMuted
-import com.meunovoapp.app.ui.theme.NeonTextPrimary
-import com.meunovoapp.app.ui.theme.NeonTextSecondary
-import com.meunovoapp.app.ui.theme.TacticalAmber
-import com.meunovoapp.app.ui.theme.TacticalBackground
-import com.meunovoapp.app.ui.theme.TacticalBorder
-import com.meunovoapp.app.ui.theme.TacticalCrimson
-import com.meunovoapp.app.ui.theme.TacticalGreen
-import com.meunovoapp.app.ui.theme.TacticalRed
-import com.meunovoapp.app.ui.theme.TacticalRedBright
-import com.meunovoapp.app.ui.theme.TacticalRedDark
-import com.meunovoapp.app.ui.theme.TacticalSurface
-import com.meunovoapp.app.ui.theme.TacticalSurfaceCard
+import com.meunovoapp.app.ui.theme.*
 
 @Composable
 fun AppHeader(
@@ -603,6 +591,55 @@ fun RadioChannelSelectorGrid(
 }
 
 @Composable
+fun PaypalDonateButton(
+    compact: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable {
+                try {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://www.paypal.com/donate/?hosted_button_id=REPB3R2VW4AVA")
+                    )
+                    context.startActivity(intent)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            },
+        colors = CardDefaults.cardColors(containerColor = TacticalSurfaceCard),
+        border = BorderStroke(1.dp, TacticalRedBright)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = if (compact) 4.dp else 6.dp, horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Favorite,
+                contentDescription = "Doar PayPal",
+                tint = TacticalRedBright,
+                modifier = Modifier.size(if (compact) 12.dp else 15.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "APOIAR PROJETO NO PAYPAL 💳",
+                fontSize = if (compact) 9.sp else 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White
+            )
+        }
+    }
+}
+
+@Composable
 fun Ch5PasswordDialog(
     onConfirm: (String) -> Boolean,
     onDismiss: () -> Unit
@@ -694,7 +731,7 @@ fun AppDownloadSectionFooter() {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(10.dp)),
         colors = CardDefaults.cardColors(containerColor = TacticalSurface),
         border = BorderStroke(1.dp, TacticalBorder)
@@ -715,7 +752,7 @@ fun AppDownloadSectionFooter() {
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "📻 Download APK Rádio PTT v2.3.0 Pro",
+                    text = "📻 Download APK Rádio PTT v2.3.1 Pro",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
@@ -772,5 +809,6 @@ fun RadioPreview() {
             selectedChannel = "CH-01",
             onChannelSelected = {}
         )
+        PaypalDonateButton()
     }
 }
