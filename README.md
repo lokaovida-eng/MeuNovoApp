@@ -4,11 +4,11 @@ Aplicativo oficial da **Rádio PTT Z Flip**, combinando rádio comunicador **Wi-
 
 ---
 
-## 📲 Download Direto do APK Oficial
+## 📲 Download Direto do APK Oficial (Versão v1.0.1)
 
 | Aplicativo | Descrição | Download Direto (APK) |
 | :--- | :--- | :--- |
-| 📻 **Rádio PTT Z Flip** | Rádio Wi-Fi Subnet + Internet Global + Suporte Z Flip | [👉 Baixar APK Rádio PTT](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v1.0.0/RadioApp-v1.0.0-debug.apk) |
+| 📻 **Rádio PTT Z Flip v1.0.1** | Rádio Wi-Fi Subnet + Internet Global + Suporte Z Flip | [👉 Baixar APK Rádio PTT v1.0.1](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v1.0.1/RadioPTTZFlip-v1.0.1-debug.apk) |
 
 ---
 
@@ -34,7 +34,7 @@ Aplicativo oficial da **Rádio PTT Z Flip**, combinando rádio comunicador **Wi-
 ./gradlew app:assembleRadioDebug
 
 # O arquivo APK estará disponível em:
-# app/build/outputs/apk/radio/debug/RadioApp-v1.0.0-debug.apk
+# app/build/outputs/apk/radio/debug/RadioPTTZFlip-v1.0.1-debug.apk
 ```
 
 ---
