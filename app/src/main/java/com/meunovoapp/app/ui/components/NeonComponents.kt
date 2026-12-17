@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
@@ -690,5 +691,28 @@ fun AppDownloadSectionFooter() {
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Rádio PTT Cyberpunk")
+@Composable
+fun RadioPreview() {
+    val sampleState = MainState()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(com.meunovoapp.app.ui.theme.NeonBackground)
+            .padding(8.dp)
+    ) {
+        AppHeader(state = sampleState)
+        RadioModeSelector(currentMode = sampleState.radioMode, onModeSelected = {})
+        Spacer(modifier = Modifier.height(6.dp))
+        RadioPttCard(state = sampleState, onPttPressChange = {}, onNextChannelClick = {})
+        Spacer(modifier = Modifier.height(6.dp))
+        RadioChannelSelectorGrid(
+            availableChannels = listOf("CH-01", "CH-02", "CH-03", "CH-04", "CH-05 🔒"),
+            selectedChannel = "CH-01",
+            onChannelSelected = {}
+        )
     }
 }
