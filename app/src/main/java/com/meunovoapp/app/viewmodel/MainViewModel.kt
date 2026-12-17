@@ -29,7 +29,9 @@ class MainViewModel : ViewModel() {
 
     fun initAudioEngine(context: Context) {
         if (audioEngine == null) {
-            audioEngine = RadioAudioEngine(context.applicationContext)
+            audioEngine = RadioAudioEngine(context.applicationContext).apply {
+                globalServerHost = _uiState.value.globalServerIp
+            }
             observeAudioEngine()
         }
     }
@@ -62,6 +64,28 @@ class MainViewModel : ViewModel() {
     fun setRadioMode(mode: RadioMode) {
         _uiState.update { it.copy(radioMode = mode) }
         audioEngine?.setMode(mode)
+    }
+
+    fun setGlobalServerIp(ip: String) {
+        val cleanIp = ip.trim()
+        if (cleanIp.isNotEmpty()) {
+            _uiState.update {
+                it.copy(
+                    globalServerIp = cleanIp,
+                    showServerIpDialog = false,
+                    radioStatusMessage = "Servidor Global: $cleanIp"
+                )
+            }
+            audioEngine?.globalServerHost = cleanIp
+        }
+    }
+
+    fun showServerIpDialog() {
+        _uiState.update { it.copy(showServerIpDialog = true) }
+    }
+
+    fun dismissServerIpDialog() {
+        _uiState.update { it.copy(showServerIpDialog = false) }
     }
 
     fun selectChannel(channel: String) {

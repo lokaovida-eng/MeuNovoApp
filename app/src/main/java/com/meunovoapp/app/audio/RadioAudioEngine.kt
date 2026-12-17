@@ -69,7 +69,7 @@ class RadioAudioEngine(private val context: Context) {
 
     // Global Internet PTT Relay Socket & Ports
     private var globalSocket: DatagramSocket? = null
-    var globalServerHost = "127.0.0.1" // IP do Servidor Relay de Voz PTT Global
+    var globalServerHost = "45.181.33.218" // IP Público do Servidor Relay de Voz PTT Global
 
     private val channelPorts = mapOf(
         "CH-01 MILITAR" to 60001,
@@ -260,7 +260,7 @@ class RadioAudioEngine(private val context: Context) {
             _connectionStatus.value = "Rede Wi-Fi Local (Subnet UDP)"
         } else {
             val port = channelPorts[_activeChannel.value] ?: 60001
-            _connectionStatus.value = "Rede Global PTT Relay (Porta $port Online)"
+            _connectionStatus.value = "Rede Global PTT Relay ($globalServerHost:$port)"
         }
     }
 
@@ -268,7 +268,7 @@ class RadioAudioEngine(private val context: Context) {
         if (!_isEngineActive.value) startEngine()
         _activeChannel.value = channel
         val port = channelPorts[channel] ?: 60001
-        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Canal $channel Ativo" else "Canal $channel (Porta $port) Conectado"
+        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Canal $channel Ativo" else "Canal $channel ($globalServerHost:$port)"
     }
 
     private fun initWifiMulticast() {

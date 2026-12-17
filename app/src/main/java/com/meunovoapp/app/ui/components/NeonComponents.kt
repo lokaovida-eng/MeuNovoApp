@@ -46,7 +46,8 @@ import com.meunovoapp.app.ui.theme.*
 
 @Composable
 fun AppHeader(
-    state: MainState
+    state: MainState,
+    onOpenServerIpSettings: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
@@ -65,7 +66,8 @@ fun AppHeader(
                             colors = listOf(TacticalRedBright.copy(alpha = 0.40f), TacticalSurface)
                         )
                     )
-                    .border(1.5.dp, TacticalRedBright, CircleShape),
+                    .border(1.5.dp, TacticalRedBright, CircleShape)
+                    .clickable { onOpenServerIpSettings() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -79,17 +81,28 @@ fun AppHeader(
             Spacer(modifier = Modifier.width(10.dp))
 
             Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "RÁDIO PTT NEXTEL",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Configurar IP do Servidor",
+                        tint = TacticalRedBright,
+                        modifier = Modifier
+                            .size(15.dp)
+                            .clickable { onOpenServerIpSettings() }
+                    )
+                }
                 Text(
-                    text = "RÁDIO PTT NEXTEL",
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp
-                )
-                Text(
-                    text = "Comunicador Tático Redside",
+                    text = "Comunicador Tático Redside (${state.globalServerIp})",
                     color = NeonTextSecondary,
-                    fontSize = 10.sp,
+                    fontSize = 9.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -637,6 +650,74 @@ fun PaypalDonateButton(
             )
         }
     }
+}
+
+@Composable
+fun GlobalServerIpDialog(
+    currentIp: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var ipText by remember { mutableStateOf(currentIp) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = TacticalSurface,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Servidor Global IP",
+                    tint = TacticalRedBright,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "SERVIDOR GLOBAL IP 🌐",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column {
+                Text(
+                    text = "Digite o IP Público ou Domínio do seu Servidor de Relay PTT Global:",
+                    color = NeonTextSecondary,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+
+                OutlinedTextField(
+                    value = ipText,
+                    onValueChange = { ipText = it },
+                    label = { Text("IP / Host do Servidor", fontSize = 11.sp, color = NeonTextSecondary) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = TacticalRedBright,
+                        unfocusedBorderColor = TacticalBorder,
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(ipText) },
+                colors = ButtonDefaults.buttonColors(containerColor = TacticalRedBright)
+            ) {
+                Text("SALVAR IP", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("CANCELAR", fontSize = 11.sp, color = NeonTextSecondary)
+            }
+        }
+    )
 }
 
 @Composable

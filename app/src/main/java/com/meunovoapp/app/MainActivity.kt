@@ -71,7 +71,10 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                AppHeader(state = uiState)
+                                AppHeader(
+                                    state = uiState,
+                                    onOpenServerIpSettings = { viewModel.showServerIpDialog() }
+                                )
 
                                 RadioModeSelector(
                                     currentMode = uiState.radioMode,
@@ -110,7 +113,10 @@ class MainActivity : ComponentActivity() {
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    AppHeader(state = uiState)
+                                    AppHeader(
+                                        state = uiState,
+                                        onOpenServerIpSettings = { viewModel.showServerIpDialog() }
+                                    )
 
                                     Spacer(modifier = Modifier.height(4.dp))
 
@@ -160,6 +166,19 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onDismiss = {
                                     viewModel.dismissPasswordDialog()
+                                }
+                            )
+                        }
+
+                        // Diálogo de Configuração de IP do Servidor Global
+                        if (uiState.showServerIpDialog) {
+                            GlobalServerIpDialog(
+                                currentIp = uiState.globalServerIp,
+                                onConfirm = { ip ->
+                                    viewModel.setGlobalServerIp(ip)
+                                },
+                                onDismiss = {
+                                    viewModel.dismissServerIpDialog()
                                 }
                             )
                         }

@@ -10,5 +10,7 @@ data class MainState(
     val isReceivingAudio: Boolean = false,
     val audioLevel: Float = 0f,
     val isCh5Unlocked: Boolean = false,
-    val showPasswordDialog: Boolean = false
+    val showPasswordDialog: Boolean = false,
+    val globalServerIp: String = "45.181.33.218",
+    val showServerIpDialog: Boolean = false
 )
