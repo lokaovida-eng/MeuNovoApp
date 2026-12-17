@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.MulticastSocket
 import java.util.UUID
@@ -26,6 +27,10 @@ enum class RadioMode {
     INTERNET_GLOBAL
 }
 
+/**
+ * Motor de Áudio Comunicador PTT Walkie-Talkie (Tipo Nextel).
+ * Transmissão e recepção de voz em tempo real (100% PTT de Voz - SEM MÚSICA / SEM RÁDIO FM).
+ */
 class RadioAudioEngine(private val context: Context) {
 
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -52,16 +57,20 @@ class RadioAudioEngine(private val context: Context) {
     private val _activeChannel = MutableStateFlow("CH-01 MILITAR")
     val activeChannel: StateFlow<String> = _activeChannel.asStateFlow()
 
-    private val _connectionStatus = MutableStateFlow("Sintonizado e Pronto")
+    private val _connectionStatus = MutableStateFlow("Sintonizado | Canal Silencioso (Squelch)")
     val connectionStatus: StateFlow<String> = _connectionStatus.asStateFlow()
 
-    // Wi-Fi Multicast Socket & Lock
+    // Wi-Fi Multicast Socket & Lock (Local Network Subnet)
     private var multicastSocket: MulticastSocket? = null
     private var multicastLock: WifiManager.MulticastLock? = null
     private val MULTICAST_IP = "239.255.255.250"
     private val MULTICAST_PORT = 9999
 
-    // Audio Engine Constants (16kHz Mono 16-bit PCM for low latency voice)
+    // Global Internet PTT Relay Socket (Global Network)
+    private var globalUnicastSocket: DatagramSocket? = null
+    private val GLOBAL_RELAY_PORT = 9998
+
+    // Audio Engine Constants (16kHz Mono 16-bit PCM for ultra-low latency voice)
     private val SAMPLE_RATE = 16000
     private val CHANNEL_CONFIG_IN = AudioFormat.CHANNEL_IN_MONO
     private val CHANNEL_CONFIG_OUT = AudioFormat.CHANNEL_OUT_MONO
@@ -77,19 +86,8 @@ class RadioAudioEngine(private val context: Context) {
     private var recordJob: Job? = null
     private var receiveJob: Job? = null
     private var playbackJob: Job? = null
-    private var globalStreamJob: Job? = null
 
     private val audioBufferQueue = ConcurrentLinkedQueue<ByteArray>()
-
-    val globalChannels = mapOf(
-        "CH-01 MILITAR" to "https://stream.zeno.fm/f3wvbbqmdg8uv",
-        "CH-02 TÁTICO" to "https://stream.zeno.fm/0r0xa792kwzuv",
-        "CH-03 OPERAÇÕES" to "https://stream.zeno.fm/4vbe9x5zkwzuv",
-        "CH-04 COMANDO" to "https://stream.zeno.fm/f3wvbbqmdg8uv",
-        "CH-05 VIP 🔒" to "https://stream.zeno.fm/0r0xa792kwzuv"
-    )
-
-    private var mediaPlayer: MediaPlayer? = null
 
     init {
         initToneGenerator()
@@ -141,20 +139,17 @@ class RadioAudioEngine(private val context: Context) {
     fun startEngine() {
         if (_isEngineActive.value && audioTrack != null) return
         _isEngineActive.value = true
-        _connectionStatus.value = "Sintonizado e Pronto"
+        _connectionStatus.value = "Sintonizado | Canal Livre"
 
         if (scope.coroutineContext[Job]?.isActive != true) {
             scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         }
 
         initWifiMulticast()
+        initGlobalSocket()
         initAudioTrack()
 
-        if (_currentMode.value == RadioMode.WIFI_LOCAL) {
-            startReceivingLoop()
-        } else {
-            playGlobalChannelStream(_activeChannel.value)
-        }
+        startReceivingLoop()
     }
 
     fun stopEngine() {
@@ -162,10 +157,9 @@ class RadioAudioEngine(private val context: Context) {
         _isTransmitting.value = false
         _isReceiving.value = false
         _audioLevel.value = 0f
-        _connectionStatus.value = "Rádio Desligado (Standby)"
+        _connectionStatus.value = "Comunicador Desligado (Standby)"
 
         stopTransmitting()
-        stopGlobalStream()
 
         receiveJob?.cancel()
         receiveJob = null
@@ -185,8 +179,11 @@ class RadioAudioEngine(private val context: Context) {
 
             multicastLock?.release()
             multicastLock = null
+
+            globalUnicastSocket?.close()
+            globalUnicastSocket = null
         } catch (e: Exception) {
-            Log.e("RadioAudioEngine", "Erro ao parar motor de rádio: ${e.message}")
+            Log.e("RadioAudioEngine", "Erro ao parar comunicador: ${e.message}")
         }
     }
 
@@ -203,23 +200,18 @@ class RadioAudioEngine(private val context: Context) {
         if (_currentMode.value == mode) return
         _currentMode.value = mode
         stopTransmitting()
-        stopGlobalStream()
 
         if (mode == RadioMode.WIFI_LOCAL) {
-            _connectionStatus.value = "Rede Wi-Fi Local (Subnet)"
-            startReceivingLoop()
+            _connectionStatus.value = "Rede Wi-Fi Local (Subnet UDP)"
         } else {
-            _connectionStatus.value = "Rede Global Internet"
-            playGlobalChannelStream(_activeChannel.value)
+            _connectionStatus.value = "Rede Global PTT (Relay Voz)"
         }
     }
 
     fun setChannel(channel: String) {
         if (!_isEngineActive.value) startEngine()
         _activeChannel.value = channel
-        if (_currentMode.value == RadioMode.INTERNET_GLOBAL) {
-            playGlobalChannelStream(channel)
-        }
+        _connectionStatus.value = "Canal $channel Ativo"
     }
 
     private fun initWifiMulticast() {
@@ -236,6 +228,16 @@ class RadioAudioEngine(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro Multicast Wi-Fi: ${e.message}")
+        }
+    }
+
+    private fun initGlobalSocket() {
+        try {
+            globalUnicastSocket = DatagramSocket(GLOBAL_RELAY_PORT).apply {
+                reuseAddress = true
+            }
+        } catch (e: Exception) {
+            Log.e("RadioAudioEngine", "Erro Global Socket: ${e.message}")
         }
     }
 
@@ -286,18 +288,11 @@ class RadioAudioEngine(private val context: Context) {
             return
         }
 
+        // Tocar Beep de Início de Transmissão PTT
         playPttStartBeep()
 
         _isTransmitting.value = true
-        _connectionStatus.value = "TRANSMITINDO VOOZ..."
-
-        if (mediaPlayer?.isPlaying == true) {
-            try {
-                mediaPlayer?.pause()
-            } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro ao pausar mediaPlayer: ${e.message}")
-            }
-        }
+        _connectionStatus.value = "TRANSMITINDO VOZ PTT..."
 
         recordJob = scope.launch {
             try {
@@ -337,7 +332,8 @@ class RadioAudioEngine(private val context: Context) {
                     if (readBytes > 0) {
                         val boostedBuffer = applyVolumeBoostAndCalculateLevel(buffer, readBytes)
 
-                        // Packet Header: [8 bytes Sender ID] [1 byte channel len] [N bytes channel name] [PCM Data]
+                        // Estrutura do Pacote de Voz PTT:
+                        // [8 bytes SenderID] [1 byte Tamanho Canal] [N bytes Nome Canal] [Dados PCM Voz]
                         val packetSize = 8 + 1 + channelHeader.size + readBytes
                         val packetData = ByteArray(packetSize)
 
@@ -351,7 +347,7 @@ class RadioAudioEngine(private val context: Context) {
                     }
                 }
             } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro gravação: ${e.message}")
+                Log.e("RadioAudioEngine", "Erro na transmissão de voz: ${e.message}")
             } finally {
                 cleanUpRecording()
             }
@@ -362,22 +358,11 @@ class RadioAudioEngine(private val context: Context) {
         if (!_isTransmitting.value) return
         _isTransmitting.value = false
         _audioLevel.value = 0f
-        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Sintonizado (Wi-Fi Local)" else "Sintonizado (Internet Global)"
+        _connectionStatus.value = "Sintonizado | Canal Livre (Aguardando)"
         cleanUpRecording()
 
+        // Tocar Roger Beep de Término de Transmissão PTT
         playPttEndBeep()
-
-        if (_currentMode.value == RadioMode.INTERNET_GLOBAL && _isEngineActive.value) {
-            try {
-                if (mediaPlayer != null) {
-                    mediaPlayer?.start()
-                } else {
-                    playGlobalChannelStream(_activeChannel.value)
-                }
-            } catch (e: Exception) {
-                playGlobalChannelStream(_activeChannel.value)
-            }
-        }
     }
 
     private fun cleanUpRecording() {
@@ -407,7 +392,7 @@ class RadioAudioEngine(private val context: Context) {
                         multicastSocket?.receive(packet)
 
                         if (packet.length > 9) {
-                            // Verify Sender ID to ignore self-packets
+                            // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)
                             var isSelfPacket = true
                             for (i in 0 until 8) {
                                 if (packet.data[i] != senderIdBytes[i]) {
@@ -459,53 +444,6 @@ class RadioAudioEngine(private val context: Context) {
                 }
             }
         }
-    }
-
-    private fun playGlobalChannelStream(channel: String) {
-        stopGlobalStream()
-        if (!_isEngineActive.value) return
-        val streamUrl = globalChannels[channel] ?: return
-
-        globalStreamJob = scope.launch {
-            try {
-                mediaPlayer = MediaPlayer().apply {
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .build()
-                    )
-                    setDataSource(streamUrl)
-                    setOnPreparedListener {
-                        if (_isEngineActive.value && !_isTransmitting.value) {
-                            start()
-                            _isReceiving.value = true
-                            _connectionStatus.value = "Sintonizado na Rádio Global 🌍"
-                        }
-                    }
-                    setOnErrorListener { _, _, _ ->
-                        _connectionStatus.value = "Tentando Conectar Rádio Global..."
-                        true
-                    }
-                    prepareAsync()
-                }
-            } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro stream global: ${e.message}")
-            }
-        }
-    }
-
-    private fun stopGlobalStream() {
-        globalStreamJob?.cancel()
-        globalStreamJob = null
-        try {
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
-            mediaPlayer = null
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        _isReceiving.value = false
     }
 
     private fun applyVolumeBoostAndCalculateLevel(buffer: ByteArray, length: Int): ByteArray {
