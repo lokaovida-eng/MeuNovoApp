@@ -28,14 +28,15 @@ enum class RadioMode {
 }
 
 /**
- * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel (100% Voz PTT).
- * Suporte a Subnet Wi-Fi Local e Relay Global Internet (3G/4G/5G/Wi-Fi).
+ * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel.
+ * Possui o Beep autêntico Nextel Direct Connect, transmissão de voz em tempo real
+ * e integração total com o Servidor de Relay UDP de Voz PTT Global.
  */
 class RadioAudioEngine(private val context: Context) {
 
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    // Identificador Único SenderID (8-bytes) para filtrar o próprio áudio (Anti-Eco / Anti-Microfonia)
+    // Unique Sender ID per session to filter out self-packets (prevents feedback echo)
     private val senderIdBytes: ByteArray = UUID.randomUUID().toString().replace("-", "").take(8).toByteArray(Charsets.UTF_8)
 
     // State Flows
@@ -57,7 +58,7 @@ class RadioAudioEngine(private val context: Context) {
     private val _activeChannel = MutableStateFlow("CH-01 MILITAR")
     val activeChannel: StateFlow<String> = _activeChannel.asStateFlow()
 
-    private val _connectionStatus = MutableStateFlow("Sintonizado | Canal Livre (Squelch)")
+    private val _connectionStatus = MutableStateFlow("Sintonizado | Canal Silencioso (Squelch)")
     val connectionStatus: StateFlow<String> = _connectionStatus.asStateFlow()
 
     // Wi-Fi Multicast Socket (Rede Local Subnet)
@@ -66,16 +67,19 @@ class RadioAudioEngine(private val context: Context) {
     private val MULTICAST_IP = "239.255.255.250"
     private val MULTICAST_PORT = 9999
 
-    // Global Internet PTT Relay Socket (Rede Global Internet 3G/4G/5G/Wi-Fi)
+    // Global Internet PTT Relay Socket & Ports
     private var globalSocket: DatagramSocket? = null
-    private val GLOBAL_PORT = 9998
-    // Endereço de Broadcast/Relay Global UDP para tráfego WAN/Internet
-    private val GLOBAL_RELAY_IPS = listOf(
-        "255.255.255.255",
-        "239.255.255.250"
+    var globalServerHost = "127.0.0.1" // IP do Servidor Relay de Voz PTT Global
+
+    private val channelPorts = mapOf(
+        "CH-01 MILITAR" to 60001,
+        "CH-02 TÁTICO" to 60002,
+        "CH-03 OPERAÇÕES" to 60003,
+        "CH-04 COMANDO" to 60004,
+        "CH-05 VIP 🔒" to 60005
     )
 
-    // Audio Engine Constants (16kHz Mono 16-bit PCM de Ultra-Baixa Latência)
+    // Audio Engine Constants (16kHz Mono 16-bit PCM for ultra-low latency voice)
     private val SAMPLE_RATE = 16000
     private val CHANNEL_CONFIG_IN = AudioFormat.CHANNEL_IN_MONO
     private val CHANNEL_CONFIG_OUT = AudioFormat.CHANNEL_OUT_MONO
@@ -90,6 +94,7 @@ class RadioAudioEngine(private val context: Context) {
     private var recordJob: Job? = null
     private var receiveJob: Job? = null
     private var playbackJob: Job? = null
+    private var heartbeatJob: Job? = null
 
     private val audioBufferQueue = ConcurrentLinkedQueue<ByteArray>()
 
@@ -169,7 +174,6 @@ class RadioAudioEngine(private val context: Context) {
         // Tone 2: 1800 Hz
         for (i in 0 until tone2Samples) {
             val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
-            val sample = (sin(angle) * 1800.0)
             val sampleVal = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sampleVal.toInt() and 0xFF).toByte()
             pcm[idx++] = (sampleVal.toInt() shr 8 and 0xFF).toByte()
@@ -198,6 +202,7 @@ class RadioAudioEngine(private val context: Context) {
         initAudioTrack()
 
         startReceivingLoop()
+        startGlobalHeartbeat()
     }
 
     fun stopEngine() {
@@ -213,6 +218,8 @@ class RadioAudioEngine(private val context: Context) {
         receiveJob = null
         playbackJob?.cancel()
         playbackJob = null
+        heartbeatJob?.cancel()
+        heartbeatJob = null
 
         audioBufferQueue.clear()
 
@@ -252,14 +259,16 @@ class RadioAudioEngine(private val context: Context) {
         if (mode == RadioMode.WIFI_LOCAL) {
             _connectionStatus.value = "Rede Wi-Fi Local (Subnet UDP)"
         } else {
-            _connectionStatus.value = "Rede Global PTT (Online 3G/4G/5G)"
+            val port = channelPorts[_activeChannel.value] ?: 60001
+            _connectionStatus.value = "Rede Global PTT Relay (Porta $port Online)"
         }
     }
 
     fun setChannel(channel: String) {
         if (!_isEngineActive.value) startEngine()
         _activeChannel.value = channel
-        _connectionStatus.value = "Canal $channel Ativo"
+        val port = channelPorts[channel] ?: 60001
+        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Canal $channel Ativo" else "Canal $channel (Porta $port) Conectado"
     }
 
     private fun initWifiMulticast() {
@@ -281,12 +290,34 @@ class RadioAudioEngine(private val context: Context) {
 
     private fun initGlobalSocket() {
         try {
-            globalSocket = DatagramSocket(GLOBAL_PORT).apply {
+            globalSocket = DatagramSocket().apply {
                 reuseAddress = true
-                broadcast = true
             }
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro Global Socket: ${e.message}")
+        }
+    }
+
+    private fun startGlobalHeartbeat() {
+        heartbeatJob?.cancel()
+        heartbeatJob = scope.launch {
+            while (isActive && _isEngineActive.value) {
+                if (_currentMode.value == RadioMode.INTERNET_GLOBAL && !_isTransmitting.value) {
+                    try {
+                        val port = channelPorts[_activeChannel.value] ?: 60001
+                        val serverAddr = InetAddress.getByName(globalServerHost)
+                        val pingData = ByteArray(9)
+                        System.arraycopy(senderIdBytes, 0, pingData, 0, 8)
+                        pingData[8] = 0x00 // PING packet
+
+                        val packet = DatagramPacket(pingData, pingData.size, serverAddr, port)
+                        globalSocket?.send(packet)
+                    } catch (e: Exception) {
+                        Log.e("RadioAudioEngine", "Heartbeat error: ${e.message}")
+                    }
+                }
+                delay(4000)
+            }
         }
     }
 
@@ -374,7 +405,6 @@ class RadioAudioEngine(private val context: Context) {
 
                 val buffer = ByteArray(bufferSize)
                 val channelHeader = _activeChannel.value.toByteArray(Charsets.UTF_8)
-
                 val localGroupAddress = InetAddress.getByName(MULTICAST_IP)
 
                 while (_isTransmitting.value && isActive) {
@@ -397,16 +427,11 @@ class RadioAudioEngine(private val context: Context) {
                             val packet = DatagramPacket(packetData, packetData.size, localGroupAddress, MULTICAST_PORT)
                             multicastSocket?.send(packet)
                         } else {
-                            // Envio por Relay UDP Global Internet (WAN Broadcast & Sockets Globais)
-                            GLOBAL_RELAY_IPS.forEach { ipStr ->
-                                try {
-                                    val targetAddr = InetAddress.getByName(ipStr)
-                                    val globalPacket = DatagramPacket(packetData, packetData.size, targetAddr, GLOBAL_PORT)
-                                    globalSocket?.send(globalPacket)
-                                } catch (e: Exception) {
-                                    Log.e("RadioAudioEngine", "Erro no envio global IP $ipStr: ${e.message}")
-                                }
-                            }
+                            // Envio para o Servidor de Relay PTT Global na porta do canal ativo
+                            val targetPort = channelPorts[_activeChannel.value] ?: 60001
+                            val serverAddr = InetAddress.getByName(globalServerHost)
+                            val globalPacket = DatagramPacket(packetData, packetData.size, serverAddr, targetPort)
+                            globalSocket?.send(globalPacket)
                         }
                     }
                 }
