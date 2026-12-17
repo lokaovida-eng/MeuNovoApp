@@ -59,7 +59,7 @@ fun AppHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
@@ -88,7 +88,7 @@ fun AppHeader(
                     letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = "Walkie-Talkie Tático Pro",
+                    text = "Comunicador Tático Pro",
                     color = NeonTextSecondary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
@@ -96,7 +96,7 @@ fun AppHeader(
             }
         }
 
-        val statusColor = if (state.isPttPressed) TacticalCrimson else if (state.isReceivingAudio) TacticalGreen else TacticalAmber
+        val statusColor = if (state.isPttPressed) TacticalCrimson else if (state.isReceivingAudio) TacticalGreen else TacticalCyan
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
@@ -169,7 +169,7 @@ fun RadioModeSelector(
                 label = "thumbOffset"
             )
 
-            val activeColor = if (isWifiSelected) TacticalGreen else TacticalOrange
+            val activeColor = if (isWifiSelected) TacticalGreen else TacticalCyan
 
             // Sliding iPhone Thumb Container
             Box(
@@ -247,7 +247,7 @@ fun RadioModeSelector(
                         Icon(
                             imageVector = Icons.Default.Public,
                             contentDescription = "Internet Global",
-                            tint = if (!isWifiSelected) TacticalOrange else NeonTextMuted,
+                            tint = if (!isWifiSelected) TacticalCyan else NeonTextMuted,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -277,7 +277,7 @@ fun RadioAudioVisualizer(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val barCount = 9
+        val barCount = 11
         val infiniteTransition = rememberInfiniteTransition(label = "WaveAnim")
 
         for (i in 0 until barCount) {
@@ -285,7 +285,7 @@ fun RadioAudioVisualizer(
                 initialValue = 0.2f,
                 targetValue = 1.0f,
                 animationSpec = infiniteRepeatable(
-                    animation = tween(350 + i * 80, easing = FastOutSlowInEasing),
+                    animation = tween(350 + i * 70, easing = FastOutSlowInEasing),
                     repeatMode = RepeatMode.Reverse
                 ),
                 label = "barPhase"
@@ -299,7 +299,7 @@ fun RadioAudioVisualizer(
 
             Box(
                 modifier = Modifier
-                    .width(4.5.dp)
+                    .width(4.dp)
                     .fillMaxHeight(baseHeight)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
@@ -314,6 +314,9 @@ fun RadioAudioVisualizer(
     }
 }
 
+/**
+ * Ultra-Sleek Professional Tactical PTT Button & Card
+ */
 @Composable
 fun RadioPttCard(
     state: MainState,
@@ -324,14 +327,14 @@ fun RadioPttCard(
     val haptic = LocalHapticFeedback.current
     val isTransmitting = state.isPttPressed
     val isReceiving = state.isReceivingAudio
-    val mainColor = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalOrange
+    val mainColor = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalCyan
 
     val infiniteTransition = rememberInfiniteTransition(label = "PttPulse")
     val pttScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isTransmitting) 1.12f else if (isReceiving) 1.06f else 1.02f,
+        targetValue = if (isTransmitting) 1.10f else if (isReceiving) 1.05f else 1.02f,
         animationSpec = infiniteRepeatable(
-            animation = tween(600, easing = FastOutSlowInEasing),
+            animation = tween(650, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pttScale"
@@ -341,15 +344,15 @@ fun RadioPttCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp)),
+            .clip(RoundedCornerShape(18.dp)),
         colors = CardDefaults.cardColors(containerColor = TacticalSurfaceCard),
-        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.8f)),
+        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.75f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -379,19 +382,19 @@ fun RadioPttCard(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onNextChannelClick()
                     },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = TacticalSurface,
                     border = BorderStroke(1.dp, mainColor.copy(alpha = 0.6f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = state.radioChannel,
                             color = TacticalGreen,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
@@ -404,81 +407,124 @@ fun RadioPttCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             RadioAudioVisualizer(
                 audioLevel = state.audioLevel,
                 isListeningOrTransmitting = isTransmitting || isReceiving
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
+            // Professional Tactical Metallic PTT Push-Trigger Button
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(110.dp)
+                modifier = Modifier.size(120.dp)
             ) {
-                // Glowing Outer Pulse Ring
+                // Outer Pulsing Glow Aura
                 Box(
                     modifier = Modifier
-                        .size(106.dp)
+                        .size(116.dp)
                         .scale(pttScale)
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    mainColor.copy(alpha = if (isTransmitting) 0.65f else 0.2f),
+                                    mainColor.copy(alpha = if (isTransmitting) 0.60f else 0.20f),
                                     Color.Transparent
                                 )
                             )
                         )
                 )
 
-                // Tactical PTT Button
-                Surface(
-                    shape = CircleShape,
-                    color = if (isTransmitting) TacticalCrimson.copy(alpha = 0.9f) else TacticalSurface,
-                    border = BorderStroke(3.dp, mainColor),
-                    shadowElevation = 10.dp,
+                // Tactical Metallic Outer Bezel Ring
+                Box(
                     modifier = Modifier
-                        .size(86.dp)
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onPttPressChange(true)
-                                    tryAwaitRelease()
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onPttPressChange(false)
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0xFF2E3A52),
+                                    Color(0xFF121724)
+                                )
+                            )
+                        )
+                        .border(2.dp, mainColor, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Inner Pressable PTT Core Button
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .size(86.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isTransmitting) {
+                                    Brush.radialGradient(
+                                        colors = listOf(TacticalCrimson, Color(0xFF880022))
+                                    )
+                                } else {
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color(0xFF1E283C),
+                                            Color(0xFF0D121B)
+                                        )
+                                    )
                                 }
                             )
-                        }
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onPress = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onPttPressChange(true)
+                                        tryAwaitRelease()
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onPttPressChange(false)
+                                    }
+                                )
+                            }
                     ) {
-                        Icon(
-                            imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
-                            contentDescription = "Pressione para falar",
-                            tint = Color.White,
-                            modifier = Modifier.size(38.dp)
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
+                                    contentDescription = "Pressione para falar",
+                                    tint = if (isTransmitting) Color.White else TacticalGreen,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                Text(
+                                    text = if (isTransmitting) "PTT ON" else "TALK",
+                                    color = if (isTransmitting) Color.White else TacticalGreen,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 1.sp
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = if (isTransmitting) "🎙️ TRANSMITINDO VOOZ..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
-                color = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalOrange,
+                text = if (isTransmitting) "🎙️ TRANSMITINDO VOZ PTT..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
+                color = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalCyan,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
 
             Text(
-                text = "Segure o PTT ou os botões de Volume para falar",
+                text = "Segure o PTT ou botões físicos de Volume para falar",
                 color = NeonTextSecondary,
                 fontSize = 9.sp,
                 modifier = Modifier.padding(top = 2.dp)
@@ -499,8 +545,8 @@ fun RadioChannelSelectorGrid(
             .padding(horizontal = 12.dp, vertical = 2.dp)
     ) {
         Text(
-            text = "CANAIS DE COMUNICAÇÃO (5 DISPONÍVEIS)",
-            color = TacticalOrange,
+            text = "CANAIS TÁTICOS (5 DISPONÍVEIS)",
+            color = TacticalGreen,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,

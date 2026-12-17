@@ -2,17 +2,16 @@ package com.meunovoapp.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Darkside Cyberpunk & Tactical Military Color Palette
-val TacticalBackground = Color(0xFF07090E)
-val TacticalSurface = Color(0xFF0F131D)
-val TacticalSurfaceCard = Color(0xFF161C28)
-val TacticalBorder = Color(0xFF263044)
+// Darkside Cyberpunk & Tactical Military Color Palette (ZERO PUMPKIN / ZERO ORANGE)
+val TacticalBackground = Color(0xFF06080D)
+val TacticalSurface = Color(0xFF0E121B)
+val TacticalSurfaceCard = Color(0xFF141926)
+val TacticalBorder = Color(0xFF222B3D)
 
 val TacticalGreen = Color(0xFF00FF66)
 val TacticalCrimson = Color(0xFFFF1E56)
-val TacticalAmber = Color(0xFFFFB300)
-val TacticalOrange = Color(0xFFFF6600)
 val TacticalCyan = Color(0xFF00F0FF)
+val TacticalAmber = Color(0xFFFFC107)
 
 // Legacy Aliases for backwards compatibility
 val NeonBackground = TacticalBackground
@@ -25,7 +24,7 @@ val NeonPurple = Color(0xFF9D00FF)
 val NeonPink = Color(0xFFFF007A)
 val NeonGreen = TacticalGreen
 val NeonYellow = TacticalAmber
-val NeonOrange = TacticalOrange
+val NeonOrange = TacticalGreen // NO ORANGE - replaced with Tactical Green
 val NeonCyan = TacticalCyan
 
 val NeonTextPrimary = Color(0xFFF1F5F9)
