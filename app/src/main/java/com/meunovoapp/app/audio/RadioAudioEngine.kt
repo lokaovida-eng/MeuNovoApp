@@ -28,8 +28,8 @@ enum class RadioMode {
 }
 
 /**
- * Motor de Áudio Comunicador PTT Walkie-Talkie (Tipo Nextel).
- * Transmissão e recepção de voz em tempo real (100% PTT de Voz - SEM MÚSICA / SEM RÁDIO FM).
+ * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel.
+ * Possui o Beep autêntico Nextel Direct Connect e transmissão 100% voz em tempo real.
  */
 class RadioAudioEngine(private val context: Context) {
 
@@ -81,7 +81,6 @@ class RadioAudioEngine(private val context: Context) {
     private var audioTrack: AudioTrack? = null
     private var noiseSuppressor: NoiseSuppressor? = null
     private var automaticGainControl: AutomaticGainControl? = null
-    private var toneGenerator: ToneGenerator? = null
 
     private var recordJob: Job? = null
     private var receiveJob: Job? = null
@@ -90,50 +89,93 @@ class RadioAudioEngine(private val context: Context) {
     private val audioBufferQueue = ConcurrentLinkedQueue<ByteArray>()
 
     init {
-        initToneGenerator()
         startEngine()
     }
 
-    private fun initToneGenerator() {
-        try {
-            toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
-        } catch (e: Exception) {
-            Log.e("RadioAudioEngine", "ToneGenerator init exception: ${e.message}")
-        }
-    }
-
+    /**
+     * Toca o Beep Autêntico do Nextel de Início de Transmissão PTT ("PI-PÍP!")
+     * Sequência de 2 tons agudos rápidos: 1800 Hz (35ms) + 2400 Hz (40ms)
+     */
     fun playPttStartBeep() {
-        try {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 80)
-        } catch (e: Exception) {
-            playSynthesizedTone(1200, 70)
-        }
-    }
-
-    fun playPttEndBeep() {
-        try {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_PROMPT, 100)
-        } catch (e: Exception) {
-            playSynthesizedTone(800, 80)
-        }
-    }
-
-    private fun playSynthesizedTone(frequencyHz: Int, durationMs: Long) {
         scope.launch {
             try {
-                val numSamples = (durationMs * SAMPLE_RATE / 1000).toInt()
-                val buffer = ByteArray(numSamples * 2)
-                for (i in 0 until numSamples) {
-                    val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / frequencyHz.toDouble())
-                    val sample = (sin(angle) * 20000).toInt().toShort()
-                    buffer[i * 2] = (sample.toInt() and 0xFF).toByte()
-                    buffer[i * 2 + 1] = (sample.toInt() shr 8 and 0xFF).toByte()
-                }
-                audioTrack?.write(buffer, 0, buffer.size)
+                val pcmBeep = generateNextelStartBeepPcm()
+                audioTrack?.write(pcmBeep, 0, pcmBeep.size)
             } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Tone synth error: ${e.message}")
+                Log.e("RadioAudioEngine", "Erro Nextel Start Beep: ${e.message}")
             }
         }
+    }
+
+    /**
+     * Toca o Roger Beep Autêntico do Nextel de Término de Transmissão PTT ("PÍP-PI-PÓP!")
+     * Sequência de 3 tons decrescentes: 2400 Hz (30ms) -> 1800 Hz (35ms) -> 1200 Hz (40ms)
+     */
+    fun playPttEndBeep() {
+        scope.launch {
+            try {
+                val pcmBeep = generateNextelEndBeepPcm()
+                audioTrack?.write(pcmBeep, 0, pcmBeep.size)
+            } catch (e: Exception) {
+                Log.e("RadioAudioEngine", "Erro Nextel End Beep: ${e.message}")
+            }
+        }
+    }
+
+    private fun generateNextelStartBeepPcm(): ByteArray {
+        val tone1Samples = (35 * SAMPLE_RATE / 1000)
+        val tone2Samples = (40 * SAMPLE_RATE / 1000)
+        val totalSamples = tone1Samples + tone2Samples
+        val pcm = ByteArray(totalSamples * 2)
+
+        var idx = 0
+        // Tone 1: 1800 Hz
+        for (i in 0 until tone1Samples) {
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
+            val sample = (sin(angle) * 28000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+        }
+        // Tone 2: 2400 Hz
+        for (i in 0 until tone2Samples) {
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 2400.0)
+            val sample = (sin(angle) * 28000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+        }
+        return pcm
+    }
+
+    private fun generateNextelEndBeepPcm(): ByteArray {
+        val tone1Samples = (30 * SAMPLE_RATE / 1000)
+        val tone2Samples = (35 * SAMPLE_RATE / 1000)
+        val tone3Samples = (40 * SAMPLE_RATE / 1000)
+        val totalSamples = tone1Samples + tone2Samples + tone3Samples
+        val pcm = ByteArray(totalSamples * 2)
+
+        var idx = 0
+        // Tone 1: 2400 Hz
+        for (i in 0 until tone1Samples) {
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 2400.0)
+            val sample = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+        }
+        // Tone 2: 1800 Hz
+        for (i in 0 until tone2Samples) {
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
+            val sample = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+        }
+        // Tone 3: 1200 Hz
+        for (i in 0 until tone3Samples) {
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1200.0)
+            val sample = (sin(angle) * 24000).toInt().coerceIn(-32768, 32767).toShort()
+            pcm[idx++] = (sample.toInt() and 0xFF).toByte()
+            pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
+        }
+        return pcm
     }
 
     fun startEngine() {
@@ -288,7 +330,7 @@ class RadioAudioEngine(private val context: Context) {
             return
         }
 
-        // Tocar Beep de Início de Transmissão PTT
+        // Tocar Beep Autêntico do Nextel de Início ("PI-PÍP!")
         playPttStartBeep()
 
         _isTransmitting.value = true
@@ -361,7 +403,7 @@ class RadioAudioEngine(private val context: Context) {
         _connectionStatus.value = "Sintonizado | Canal Livre (Aguardando)"
         cleanUpRecording()
 
-        // Tocar Roger Beep de Término de Transmissão PTT
+        // Tocar Roger Beep Autêntico do Nextel de Fim ("PÍP-PI-PÓP!")
         playPttEndBeep()
     }
 
@@ -492,12 +534,6 @@ class RadioAudioEngine(private val context: Context) {
     }
 
     fun release() {
-        try {
-            toneGenerator?.release()
-            toneGenerator = null
-        } catch (e: Exception) {
-            Log.e("RadioAudioEngine", "Tone release: ${e.message}")
-        }
         stopEngine()
         scope.cancel()
     }

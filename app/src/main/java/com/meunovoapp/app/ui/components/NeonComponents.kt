@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -47,8 +46,10 @@ import com.meunovoapp.app.ui.theme.TacticalAmber
 import com.meunovoapp.app.ui.theme.TacticalBackground
 import com.meunovoapp.app.ui.theme.TacticalBorder
 import com.meunovoapp.app.ui.theme.TacticalCrimson
-import com.meunovoapp.app.ui.theme.TacticalCyan
 import com.meunovoapp.app.ui.theme.TacticalGreen
+import com.meunovoapp.app.ui.theme.TacticalRed
+import com.meunovoapp.app.ui.theme.TacticalRedBright
+import com.meunovoapp.app.ui.theme.TacticalRedDark
 import com.meunovoapp.app.ui.theme.TacticalSurface
 import com.meunovoapp.app.ui.theme.TacticalSurfaceCard
 import com.meunovoapp.app.ui.theme.NeonTextMuted
@@ -73,16 +74,16 @@ fun AppHeader(
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(TacticalGreen.copy(alpha = 0.35f), TacticalSurface)
+                            colors = listOf(TacticalRedBright.copy(alpha = 0.40f), TacticalSurface)
                         )
                     )
-                    .border(1.5.dp, TacticalGreen, CircleShape),
+                    .border(1.5.dp, TacticalRedBright, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Radio,
-                    contentDescription = "Ícone do Rádio",
-                    tint = TacticalGreen,
+                    contentDescription = "Ícone do Rádio Nextel",
+                    tint = TacticalRedBright,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -98,7 +99,7 @@ fun AppHeader(
                     letterSpacing = 1.2.sp
                 )
                 Text(
-                    text = "Comunicador Tático Pro",
+                    text = "Comunicador Tático Redside",
                     color = NeonTextSecondary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
@@ -106,7 +107,7 @@ fun AppHeader(
             }
         }
 
-        val statusColor = if (state.isPttPressed) TacticalCrimson else if (state.isReceivingAudio) TacticalGreen else TacticalCyan
+        val statusColor = if (state.isPttPressed) TacticalRedBright else if (state.isReceivingAudio) TacticalGreen else TacticalAmber
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
@@ -140,7 +141,7 @@ fun AppHeader(
 }
 
 /**
- * High-fidelity iPhone-style Pill Toggle Switch for Radio Modes (Wi-Fi Local vs Internet Global)
+ * iPhone-style Pill Toggle Switch em Tons de Vermelho Tático (WI-FI LOCAL vs INTERNET GLOBAL)
  */
 @Composable
 fun RadioModeSelector(
@@ -179,7 +180,7 @@ fun RadioModeSelector(
                 label = "thumbOffset"
             )
 
-            val activeColor = if (isWifiSelected) TacticalGreen else TacticalCyan
+            val activeColor = TacticalRedBright
 
             // Sliding iPhone Thumb Container
             Box(
@@ -192,7 +193,7 @@ fun RadioModeSelector(
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                activeColor.copy(alpha = 0.35f),
+                                activeColor.copy(alpha = 0.45f),
                                 TacticalSurfaceCard
                             )
                         )
@@ -226,7 +227,7 @@ fun RadioModeSelector(
                         Icon(
                             imageVector = Icons.Default.Wifi,
                             contentDescription = "Wi-Fi Local",
-                            tint = if (isWifiSelected) TacticalGreen else NeonTextMuted,
+                            tint = if (isWifiSelected) TacticalRedBright else NeonTextMuted,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -257,7 +258,7 @@ fun RadioModeSelector(
                         Icon(
                             imageVector = Icons.Default.Public,
                             contentDescription = "Internet Global",
-                            tint = if (!isWifiSelected) TacticalCyan else NeonTextMuted,
+                            tint = if (!isWifiSelected) TacticalRedBright else NeonTextMuted,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -314,7 +315,7 @@ fun RadioAudioVisualizer(
                     .clip(RoundedCornerShape(2.dp))
                     .background(
                         if (isListeningOrTransmitting) {
-                            if (i % 2 == 0) TacticalGreen else TacticalCrimson
+                            if (i % 2 == 0) TacticalRedBright else TacticalRedDark
                         } else {
                             TacticalBorder
                         }
@@ -325,7 +326,7 @@ fun RadioAudioVisualizer(
 }
 
 /**
- * Ultra-Sleek Professional Tactical PTT Button & Card
+ * Botão PTT Tático Nextel Vermelho com Beep Autêntico e Anel em Relevo Metálico
  */
 @Composable
 fun RadioPttCard(
@@ -337,7 +338,7 @@ fun RadioPttCard(
     val haptic = LocalHapticFeedback.current
     val isTransmitting = state.isPttPressed
     val isReceiving = state.isReceivingAudio
-    val mainColor = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalCyan
+    val mainColor = if (isTransmitting) TacticalRedBright else if (isReceiving) TacticalGreen else TacticalRed
 
     val infiniteTransition = rememberInfiniteTransition(label = "PttPulse")
     val pttScale by infiniteTransition.animateFloat(
@@ -356,7 +357,7 @@ fun RadioPttCard(
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(18.dp)),
         colors = CardDefaults.cardColors(containerColor = TacticalSurfaceCard),
-        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.75f)),
+        border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.85f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
         Column(
@@ -394,7 +395,7 @@ fun RadioPttCard(
                     },
                     shape = RoundedCornerShape(10.dp),
                     color = TacticalSurface,
-                    border = BorderStroke(1.dp, mainColor.copy(alpha = 0.6f))
+                    border = BorderStroke(1.dp, mainColor.copy(alpha = 0.7f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -402,7 +403,7 @@ fun RadioPttCard(
                     ) {
                         Text(
                             text = state.radioChannel,
-                            color = TacticalGreen,
+                            color = TacticalRedBright,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -410,7 +411,7 @@ fun RadioPttCard(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Mudar Canal",
-                            tint = TacticalGreen,
+                            tint = TacticalRedBright,
                             modifier = Modifier.size(12.dp)
                         )
                     }
@@ -426,12 +427,12 @@ fun RadioPttCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Professional Tactical Metallic PTT Push-Trigger Button
+            // Botão PTT Tático Metálico Vermelho Nextel
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(120.dp)
             ) {
-                // Outer Pulsing Glow Aura
+                // Brilho Pulsante Externo
                 Box(
                     modifier = Modifier
                         .size(116.dp)
@@ -440,14 +441,14 @@ fun RadioPttCard(
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    mainColor.copy(alpha = if (isTransmitting) 0.60f else 0.20f),
+                                    mainColor.copy(alpha = if (isTransmitting) 0.65f else 0.25f),
                                     Color.Transparent
                                 )
                             )
                         )
                 )
 
-                // Tactical Metallic Outer Bezel Ring
+                // Anel Metálico Relevo Vermelho Darkside
                 Box(
                     modifier = Modifier
                         .size(96.dp)
@@ -455,15 +456,15 @@ fun RadioPttCard(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF2E3A52),
-                                    Color(0xFF121724)
+                                    Color(0xFF4A1024),
+                                    Color(0xFF1B050D)
                                 )
                             )
                         )
                         .border(2.dp, mainColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Inner Pressable PTT Core Button
+                    // Botão Interno de Pressão PTT
                     Surface(
                         shape = CircleShape,
                         color = Color.Transparent,
@@ -473,13 +474,13 @@ fun RadioPttCard(
                             .background(
                                 if (isTransmitting) {
                                     Brush.radialGradient(
-                                        colors = listOf(TacticalCrimson, Color(0xFF880022))
+                                        colors = listOf(TacticalRedBright, Color(0xFF880011))
                                     )
                                 } else {
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0xFF1E283C),
-                                            Color(0xFF0D121B)
+                                            Color(0xFF2C0D1B),
+                                            Color(0xFF12040B)
                                         )
                                     )
                                 }
@@ -507,12 +508,12 @@ fun RadioPttCard(
                                 Icon(
                                     imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
                                     contentDescription = "Pressione para falar",
-                                    tint = if (isTransmitting) Color.White else TacticalGreen,
+                                    tint = Color.White,
                                     modifier = Modifier.size(36.dp)
                                 )
                                 Text(
-                                    text = if (isTransmitting) "PTT ON" else "TALK",
-                                    color = if (isTransmitting) Color.White else TacticalGreen,
+                                    text = if (isTransmitting) "PTT ON" else "NEXTEL",
+                                    color = Color.White,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 1.sp
@@ -527,7 +528,7 @@ fun RadioPttCard(
 
             Text(
                 text = if (isTransmitting) "🎙️ TRANSMITINDO VOZ PTT..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
-                color = if (isTransmitting) TacticalCrimson else if (isReceiving) TacticalGreen else TacticalCyan,
+                color = if (isTransmitting) TacticalRedBright else if (isReceiving) TacticalGreen else TacticalRedBright,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
@@ -556,7 +557,7 @@ fun RadioChannelSelectorGrid(
     ) {
         Text(
             text = "CANAIS TÁTICOS (5 DISPONÍVEIS)",
-            color = TacticalGreen,
+            color = TacticalRedBright,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
@@ -581,7 +582,7 @@ fun RadioChannelSelectorGrid(
                     ),
                     border = BorderStroke(
                         1.dp,
-                        if (isSelected) TacticalGreen else if (isVip) TacticalAmber else TacticalBorder
+                        if (isSelected) TacticalRedBright else if (isVip) TacticalAmber else TacticalBorder
                     )
                 ) {
                     Box(
@@ -590,7 +591,7 @@ fun RadioChannelSelectorGrid(
                     ) {
                         Text(
                             text = if (isVip) "CH-05 🔒" else channel.substringBefore(" "),
-                            color = if (isSelected) TacticalGreen else if (isVip) TacticalAmber else Color.White,
+                            color = if (isSelected) TacticalRedBright else if (isVip) TacticalAmber else Color.White,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -649,7 +650,7 @@ fun Ch5PasswordDialog(
                     visualTransformation = PasswordVisualTransformation(),
                     isError = isError,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = TacticalGreen,
+                        focusedBorderColor = TacticalRedBright,
                         unfocusedBorderColor = TacticalBorder,
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White
@@ -660,7 +661,7 @@ fun Ch5PasswordDialog(
                 if (isError) {
                     Text(
                         text = "Senha incorreta! Acesso negado.",
-                        color = TacticalCrimson,
+                        color = TacticalRedBright,
                         fontSize = 10.sp,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -674,9 +675,9 @@ fun Ch5PasswordDialog(
                         isError = true
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = TacticalGreen)
+                colors = ButtonDefaults.buttonColors(containerColor = TacticalRedBright)
             ) {
-                Text("ACESSAR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text("ACESSAR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         },
         dismissButton = {
@@ -709,12 +710,12 @@ fun AppDownloadSectionFooter() {
                 Icon(
                     imageVector = Icons.Default.Radio,
                     contentDescription = null,
-                    tint = TacticalGreen,
+                    tint = TacticalRedBright,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "📻 Download APK Rádio PTT v2.2.1 Pro",
+                    text = "📻 Download APK Rádio PTT v2.2.2 Redside",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
@@ -729,20 +730,20 @@ fun AppDownloadSectionFooter() {
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                 shape = RoundedCornerShape(6.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = TacticalSurfaceCard),
-                border = BorderStroke(1.dp, TacticalGreen)
+                border = BorderStroke(1.dp, TacticalRedBright)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "BAIXAR",
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TacticalGreen
+                        color = TacticalRedBright
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = TacticalGreen,
+                        tint = TacticalRedBright,
                         modifier = Modifier.size(11.dp)
                     )
                 }
@@ -751,7 +752,7 @@ fun AppDownloadSectionFooter() {
     }
 }
 
-@Preview(name = "Rádio PTT Nextel Cyberpunk Darkside")
+@Preview(name = "Rádio PTT Nextel Cyberpunk Darkside Red")
 @Composable
 fun RadioPreview() {
     val sampleState = MainState()
