@@ -9,19 +9,19 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val NeonColorScheme = darkColorScheme(
-    primary = NeonCyan,
-    onPrimary = NeonBackground,
-    secondary = NeonGreen,
-    onSecondary = NeonBackground,
-    tertiary = NeonPink,
-    background = NeonBackground,
-    surface = NeonSurface,
+private val TacticalColorScheme = darkColorScheme(
+    primary = TacticalGreen,
+    onPrimary = TacticalBackground,
+    secondary = TacticalCrimson,
+    onSecondary = TacticalBackground,
+    tertiary = TacticalAmber,
+    background = TacticalBackground,
+    surface = TacticalSurface,
     onBackground = NeonTextPrimary,
     onSurface = NeonTextPrimary,
-    surfaceVariant = NeonSurfaceCard,
+    surfaceVariant = TacticalSurfaceCard,
     onSurfaceVariant = NeonTextSecondary,
-    outline = NeonBorder
+    outline = TacticalBorder
 )
 
 @Composable
@@ -32,15 +32,15 @@ fun MeuNovoAppTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = NeonBackground.toArgb()
-            window.navigationBarColor = NeonBackground.toArgb()
+            window.statusBarColor = TacticalBackground.toArgb()
+            window.navigationBarColor = TacticalBackground.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
             WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
         }
     }
 
     MaterialTheme(
-        colorScheme = NeonColorScheme,
+        colorScheme = TacticalColorScheme,
         typography = com.meunovoapp.app.ui.theme.Typography,
         content = content
     )

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.meunovoapp.app.ui.components.*
 import com.meunovoapp.app.ui.theme.MeuNovoAppTheme
-import com.meunovoapp.app.ui.theme.NeonBackground
+import com.meunovoapp.app.ui.theme.TacticalBackground
 import com.meunovoapp.app.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
         if (isGranted) {
             viewModel.initAudioEngine(this)
         } else {
-            Toast.makeText(this, "Permissão de microfone necessária para a Rádio PTT.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Permissão de microfone necessária para o Rádio PTT.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -52,12 +52,12 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(NeonBackground)
+                        .background(TacticalBackground)
                 ) { innerPadding ->
                     BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(NeonBackground)
+                            .background(TacticalBackground)
                             .padding(innerPadding)
                     ) {
                         val isCoverScreen = maxHeight < 520.dp
@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         } else {
-                            // Layout Principal Adaptativo (Tela Inteira) - SEM ROLAGEM, PADRÃO CYBERPUNK RGB
+                            // Layout Principal Adaptativo (Tela Inteira) - SEM ROLAGEM, PADRÃO TÁTICO DARK
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -109,6 +109,8 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     AppHeader(state = uiState)
+
+                                    Spacer(modifier = Modifier.height(4.dp))
 
                                     RadioModeSelector(
                                         currentMode = uiState.radioMode,

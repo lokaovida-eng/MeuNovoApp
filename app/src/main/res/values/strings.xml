@@ -1,13 +1,13 @@
 <resources>
-    <string name="app_name">VPN Grátis do Flavinho</string>
-    <string name="app_full_title">VPN Grátis do Flavinho</string>
-    <string name="app_subtitle">Conexão Ultrarrápida &amp; Segura</string>
-    <string name="status_protected">PROTEGIDO</string>
-    <string name="status_connecting">CONECTANDO...</string>
-    <string name="status_disconnecting">DESCONECTANDO...</string>
+    <string name="app_name">Rádio PTT Nextel Pro</string>
+    <string name="app_full_title">Rádio PTT Nextel Pro</string>
+    <string name="app_subtitle">Walkie-Talkie Wi-Fi &amp; Internet Global</string>
+    <string name="status_protected">SINTONIZADO</string>
+    <string name="status_connecting">TRANSMITINDO...</string>
+    <string name="status_disconnecting">FINALIZANDO...</string>
     <string name="status_disconnected">DESCONECTADO</string>
-    <string name="btn_touch_to_connect">TOQUE PARA CONECTAR</string>
-    <string name="btn_connected">CONECTADO AO SERVIDOR</string>
-    <string name="download_apk">Baixar APK Oficial</string>
-    <string name="widget_description">Widget da Rádio PTT &amp; VPN para Tela de Capa Z Flip 5</string>
+    <string name="btn_touch_to_connect">SEGURE PARA TALK</string>
+    <string name="btn_connected">CANAL ATIVO</string>
+    <string name="download_apk">Baixar APK Rádio PTT v2.2.0 Pro</string>
+    <string name="widget_description">Widget da Rádio PTT Nextel para Tela de Capa Z Flip 5</string>
 </resources>

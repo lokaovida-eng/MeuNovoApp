@@ -20,10 +20,10 @@ class MainViewModel : ViewModel() {
     private var audioEngine: RadioAudioEngine? = null
 
     val availableChannels = listOf(
-        "CH-01 NEON",
-        "CH-02 GLOBAL",
-        "CH-03 FLAVINHO",
-        "CH-04 LADO B",
+        "CH-01 MILITAR",
+        "CH-02 TÁTICO",
+        "CH-03 OPERAÇÕES",
+        "CH-04 COMANDO",
         "CH-05 VIP 🔒"
     )
 

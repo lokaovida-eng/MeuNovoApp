@@ -4,8 +4,8 @@ import com.meunovoapp.app.audio.RadioMode
 
 data class MainState(
     val radioMode: RadioMode = RadioMode.WIFI_LOCAL,
-    val radioChannel: String = "CH-01 NEON",
-    val radioStatusMessage: String = "Sintonizado",
+    val radioChannel: String = "CH-01 MILITAR",
+    val radioStatusMessage: String = "Sintonizado e Pronto",
     val isPttPressed: Boolean = false,
     val isReceivingAudio: Boolean = false,
     val audioLevel: Float = 0f,

@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.net.DatagramPacket
 import java.net.InetAddress
 import java.net.MulticastSocket
+import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 enum class RadioMode {
@@ -27,6 +29,9 @@ enum class RadioMode {
 class RadioAudioEngine(private val context: Context) {
 
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    // Unique Sender ID per session to filter out self-packets (prevents feedback echo)
+    private val senderIdBytes: ByteArray = UUID.randomUUID().toString().replace("-", "").take(8).toByteArray(Charsets.UTF_8)
 
     // State Flows
     private val _isEngineActive = MutableStateFlow(true)
@@ -44,10 +49,10 @@ class RadioAudioEngine(private val context: Context) {
     private val _currentMode = MutableStateFlow(RadioMode.WIFI_LOCAL)
     val currentMode: StateFlow<RadioMode> = _currentMode.asStateFlow()
 
-    private val _activeChannel = MutableStateFlow("CH-01 NEON FM")
+    private val _activeChannel = MutableStateFlow("CH-01 MILITAR")
     val activeChannel: StateFlow<String> = _activeChannel.asStateFlow()
 
-    private val _connectionStatus = MutableStateFlow("Sintonizado")
+    private val _connectionStatus = MutableStateFlow("Sintonizado e Pronto")
     val connectionStatus: StateFlow<String> = _connectionStatus.asStateFlow()
 
     // Wi-Fi Multicast Socket & Lock
@@ -61,12 +66,13 @@ class RadioAudioEngine(private val context: Context) {
     private val CHANNEL_CONFIG_IN = AudioFormat.CHANNEL_IN_MONO
     private val CHANNEL_CONFIG_OUT = AudioFormat.CHANNEL_OUT_MONO
     private val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-    private val VOLUME_BOOST_GAIN = 2.8f // Software Gain Booster for crystal clear audio
+    private val VOLUME_BOOST_GAIN = 2.5f
 
     private var audioRecord: AudioRecord? = null
     private var audioTrack: AudioTrack? = null
     private var noiseSuppressor: NoiseSuppressor? = null
     private var automaticGainControl: AutomaticGainControl? = null
+    private var toneGenerator: ToneGenerator? = null
 
     private var recordJob: Job? = null
     private var receiveJob: Job? = null
@@ -76,22 +82,66 @@ class RadioAudioEngine(private val context: Context) {
     private val audioBufferQueue = ConcurrentLinkedQueue<ByteArray>()
 
     val globalChannels = mapOf(
-        "CH-01 NEON FM" to "https://stream.zeno.fm/f3wvbbqmdg8uv",
-        "CH-02 PTT GLOBAL" to "udp_global_relay",
-        "CH-03 FLAVINHO RADIO" to "https://stream.zeno.fm/0r0xa792kwzuv",
-        "CH-04 CANAL LADO B" to "https://stream.zeno.fm/4vbe9x5zkwzuv"
+        "CH-01 MILITAR" to "https://stream.zeno.fm/f3wvbbqmdg8uv",
+        "CH-02 TÁTICO" to "https://stream.zeno.fm/0r0xa792kwzuv",
+        "CH-03 OPERAÇÕES" to "https://stream.zeno.fm/4vbe9x5zkwzuv",
+        "CH-04 COMANDO" to "https://stream.zeno.fm/f3wvbbqmdg8uv",
+        "CH-05 VIP 🔒" to "https://stream.zeno.fm/0r0xa792kwzuv"
     )
 
     private var mediaPlayer: MediaPlayer? = null
 
     init {
+        initToneGenerator()
         startEngine()
+    }
+
+    private fun initToneGenerator() {
+        try {
+            toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
+        } catch (e: Exception) {
+            Log.e("RadioAudioEngine", "ToneGenerator init exception: ${e.message}")
+        }
+    }
+
+    fun playPttStartBeep() {
+        try {
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 80)
+        } catch (e: Exception) {
+            playSynthesizedTone(1200, 70)
+        }
+    }
+
+    fun playPttEndBeep() {
+        try {
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_PROMPT, 100)
+        } catch (e: Exception) {
+            playSynthesizedTone(800, 80)
+        }
+    }
+
+    private fun playSynthesizedTone(frequencyHz: Int, durationMs: Long) {
+        scope.launch {
+            try {
+                val numSamples = (durationMs * SAMPLE_RATE / 1000).toInt()
+                val buffer = ByteArray(numSamples * 2)
+                for (i in 0 until numSamples) {
+                    val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / frequencyHz.toDouble())
+                    val sample = (sin(angle) * 20000).toInt().toShort()
+                    buffer[i * 2] = (sample.toInt() and 0xFF).toByte()
+                    buffer[i * 2 + 1] = (sample.toInt() shr 8 and 0xFF).toByte()
+                }
+                audioTrack?.write(buffer, 0, buffer.size)
+            } catch (e: Exception) {
+                Log.e("RadioAudioEngine", "Tone synth error: ${e.message}")
+            }
+        }
     }
 
     fun startEngine() {
         if (_isEngineActive.value && audioTrack != null) return
         _isEngineActive.value = true
-        _connectionStatus.value = "Sintonizado"
+        _connectionStatus.value = "Sintonizado e Pronto"
 
         if (scope.coroutineContext[Job]?.isActive != true) {
             scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -112,7 +162,7 @@ class RadioAudioEngine(private val context: Context) {
         _isTransmitting.value = false
         _isReceiving.value = false
         _audioLevel.value = 0f
-        _connectionStatus.value = "Rádio Desligado (Modo Economia de Bateria)"
+        _connectionStatus.value = "Rádio Desligado (Standby)"
 
         stopTransmitting()
         stopGlobalStream()
@@ -156,10 +206,10 @@ class RadioAudioEngine(private val context: Context) {
         stopGlobalStream()
 
         if (mode == RadioMode.WIFI_LOCAL) {
-            _connectionStatus.value = "Rede Wi-Fi Local"
+            _connectionStatus.value = "Rede Wi-Fi Local (Subnet)"
             startReceivingLoop()
         } else {
-            _connectionStatus.value = "Rede Global PTT"
+            _connectionStatus.value = "Rede Global Internet"
             playGlobalChannelStream(_activeChannel.value)
         }
     }
@@ -175,11 +225,12 @@ class RadioAudioEngine(private val context: Context) {
     private fun initWifiMulticast() {
         try {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            multicastLock = wifiManager.createMulticastLock("NeonRadioMulticastLock").apply {
+            multicastLock = wifiManager.createMulticastLock("TacticalRadioMulticastLock").apply {
                 setReferenceCounted(true)
                 acquire()
             }
             multicastSocket = MulticastSocket(MULTICAST_PORT).apply {
+                reuseAddress = true
                 joinGroup(InetAddress.getByName(MULTICAST_IP))
                 timeToLive = 32
             }
@@ -235,10 +286,18 @@ class RadioAudioEngine(private val context: Context) {
             return
         }
 
-        _isTransmitting.value = true
-        _connectionStatus.value = "Transmitindo Áudio..."
+        playPttStartBeep()
 
-        stopGlobalStream()
+        _isTransmitting.value = true
+        _connectionStatus.value = "TRANSMITINDO VOOZ..."
+
+        if (mediaPlayer?.isPlaying == true) {
+            try {
+                mediaPlayer?.pause()
+            } catch (e: Exception) {
+                Log.e("RadioAudioEngine", "Erro ao pausar mediaPlayer: ${e.message}")
+            }
+        }
 
         recordJob = scope.launch {
             try {
@@ -278,10 +337,14 @@ class RadioAudioEngine(private val context: Context) {
                     if (readBytes > 0) {
                         val boostedBuffer = applyVolumeBoostAndCalculateLevel(buffer, readBytes)
 
-                        val packetData = ByteArray(channelHeader.size + 1 + readBytes)
-                        packetData[0] = channelHeader.size.toByte()
-                        System.arraycopy(channelHeader, 0, packetData, 1, channelHeader.size)
-                        System.arraycopy(boostedBuffer, 0, packetData, 1 + channelHeader.size, readBytes)
+                        // Packet Header: [8 bytes Sender ID] [1 byte channel len] [N bytes channel name] [PCM Data]
+                        val packetSize = 8 + 1 + channelHeader.size + readBytes
+                        val packetData = ByteArray(packetSize)
+
+                        System.arraycopy(senderIdBytes, 0, packetData, 0, 8)
+                        packetData[8] = channelHeader.size.toByte()
+                        System.arraycopy(channelHeader, 0, packetData, 9, channelHeader.size)
+                        System.arraycopy(boostedBuffer, 0, packetData, 9 + channelHeader.size, readBytes)
 
                         val packet = DatagramPacket(packetData, packetData.size, groupAddress, MULTICAST_PORT)
                         multicastSocket?.send(packet)
@@ -302,8 +365,18 @@ class RadioAudioEngine(private val context: Context) {
         _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Sintonizado (Wi-Fi Local)" else "Sintonizado (Internet Global)"
         cleanUpRecording()
 
+        playPttEndBeep()
+
         if (_currentMode.value == RadioMode.INTERNET_GLOBAL && _isEngineActive.value) {
-            playGlobalChannelStream(_activeChannel.value)
+            try {
+                if (mediaPlayer != null) {
+                    mediaPlayer?.start()
+                } else {
+                    playGlobalChannelStream(_activeChannel.value)
+                }
+            } catch (e: Exception) {
+                playGlobalChannelStream(_activeChannel.value)
+            }
         }
     }
 
@@ -333,28 +406,39 @@ class RadioAudioEngine(private val context: Context) {
                         val packet = DatagramPacket(receiveBuffer, receiveBuffer.size)
                         multicastSocket?.receive(packet)
 
-                        if (packet.length > 2) {
-                            val headerLen = packet.data[0].toInt()
-                            if (packet.length > headerLen + 1) {
-                                val channelName = String(packet.data, 1, headerLen, Charsets.UTF_8)
-                                if (channelName == _activeChannel.value) {
-                                    val audioLen = packet.length - (1 + headerLen)
-                                    val audioData = ByteArray(audioLen)
-                                    System.arraycopy(packet.data, 1 + headerLen, audioData, 0, audioLen)
+                        if (packet.length > 9) {
+                            // Verify Sender ID to ignore self-packets
+                            var isSelfPacket = true
+                            for (i in 0 until 8) {
+                                if (packet.data[i] != senderIdBytes[i]) {
+                                    isSelfPacket = false
+                                    break
+                                }
+                            }
 
-                                    _isReceiving.value = true
-                                    calculateAudioLevelFromPcm(audioData, audioLen)
+                            if (!isSelfPacket) {
+                                val headerLen = packet.data[8].toInt() and 0xFF
+                                if (packet.length > 9 + headerLen) {
+                                    val channelName = String(packet.data, 9, headerLen, Charsets.UTF_8)
+                                    if (channelName == _activeChannel.value) {
+                                        val audioLen = packet.length - (9 + headerLen)
+                                        val audioData = ByteArray(audioLen)
+                                        System.arraycopy(packet.data, 9 + headerLen, audioData, 0, audioLen)
 
-                                    audioBufferQueue.offer(audioData)
+                                        _isReceiving.value = true
+                                        calculateAudioLevelFromPcm(audioData, audioLen)
 
-                                    while (audioBufferQueue.size > 5) {
-                                        audioBufferQueue.poll()
+                                        audioBufferQueue.offer(audioData)
+
+                                        while (audioBufferQueue.size > 5) {
+                                            audioBufferQueue.poll()
+                                        }
                                     }
                                 }
                             }
                         }
                     } else {
-                        delay(100)
+                        delay(50)
                     }
                 } catch (e: Exception) {
                     if (isActive && _isEngineActive.value) delay(50)
@@ -381,7 +465,6 @@ class RadioAudioEngine(private val context: Context) {
         stopGlobalStream()
         if (!_isEngineActive.value) return
         val streamUrl = globalChannels[channel] ?: return
-        if (streamUrl == "udp_global_relay") return
 
         globalStreamJob = scope.launch {
             try {
@@ -394,14 +477,14 @@ class RadioAudioEngine(private val context: Context) {
                     )
                     setDataSource(streamUrl)
                     setOnPreparedListener {
-                        if (_isEngineActive.value) {
+                        if (_isEngineActive.value && !_isTransmitting.value) {
                             start()
                             _isReceiving.value = true
                             _connectionStatus.value = "Sintonizado na Rádio Global 🌍"
                         }
                     }
                     setOnErrorListener { _, _, _ ->
-                        _connectionStatus.value = "Erro de conexão com Rádio Global"
+                        _connectionStatus.value = "Tentando Conectar Rádio Global..."
                         true
                     }
                     prepareAsync()
@@ -471,6 +554,12 @@ class RadioAudioEngine(private val context: Context) {
     }
 
     fun release() {
+        try {
+            toneGenerator?.release()
+            toneGenerator = null
+        } catch (e: Exception) {
+            Log.e("RadioAudioEngine", "Tone release: ${e.message}")
+        }
         stopEngine()
         scope.cancel()
     }

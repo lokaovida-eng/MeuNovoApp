@@ -1,46 +1,46 @@
-# 📻 Rádio PTT Z Flip 5 - Rádio Wi-Fi Local Subnet & Internet Global (Versão v2.1.0 Oficial)
+# 📻 Rádio PTT Nextel Pro - Walkie-Talkie Wi-Fi Local & Internet Global (v2.2.0)
 
-Aplicativo oficial da **Rádio PTT Z Flip 5**, combinando rádio comunicador **Wi-Fi Subnet Local** (comunicação direta sem precisar de internet) e **Rádio Internet Global** (streaming e canais públicos online) em um único aplicativo otimizado para celulares Android e dispositivos dobráveis (Samsung Galaxy Z Flip 5).
+Aplicativo profissional de comunicação **Rádio PTT Walkie-Talkie Nextel**, combinando transmissão **Wi-Fi Subnet Local** (sem necessidade de conexão à internet) e **Rádio Internet Global** em uma interface tática Cyberpunk Darkside otimizada para smartphones Android e dobráveis (Samsung Galaxy Z Flip 5).
 
 ---
 
-## 📲 Download Direto do APK Oficial (Versão v2.1.0 - Lançada Agora)
+## 📲 Download Direto do APK (Versão v2.2.0 Pro)
 
-| Aplicativo | Descrição | Download Direto (APK) |
+| Aplicativo | Descrição | Link de Download |
 | :--- | :--- | :--- |
-| 📻 **Rádio PTT Z Flip v2.1.0** | Versão Oficial Darkside RGB sem tom azul + 5 Canais + Senha xxt no CH-05 | [👉 Baixar APK Rádio PTT v2.1.0](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.1.0/RadioPTTZFlip-v2.1.0-DarksideRGB-xxt.apk) |
+| 📻 **Rádio PTT Nextel Pro v2.2.0** | Seletor iPhone-Style + 5 Canais + Senha xxt no CH-05 + Beep Roger PTT + Anti-Eco | [👉 Baixar APK Rádio PTT v2.2.0](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.2.0/RadioPTTNextelPro-v2.2.0.apk) |
 
 ---
 
-## 🚀 Principais Recursos da Rádio
+## 🚀 Principais Recursos da Versão v2.2.0 Pro
 
-### 1. 📻 Rádio PTT Unificada (Wi-Fi Local + Internet Global)
-- **Seletor no Topo**: Alternância instantânea entre `RÁDIO WI-FI LOCAL` (`239.255.255.250:9999`) e `INTERNET GLOBAL`.
-- **Motor de Áudio Low-Latency**: Fila de *Jitter Buffer* PCM 16-bit 16kHz que elimina engasgos, travamentos e som picotado.
-- **Volume Booster (Ganho Digital 2.8x)**: Amplificador de volume digital para som alto e limpo.
-- **Filtro de Ruído & Eco**: Ativação dos módulos nativos `NoiseSuppressor` e `AutomaticGainControl` (AGC) do hardware Android.
-- **Visualizador de Ondas RMS**: Indicador gráfico dinâmico de amplitude de voz em tempo real.
-- **5 Canais & Senha no CH-05**: 5 canais disponíveis (`CH-01`, `CH-02`, `CH-03`, `CH-04`, `CH-05 VIP 🔒`), sendo o CH-05 desbloqueado apenas com a senha `xxt`.
+### 1. 🎛️ Toggle de Modo Estilo iPhone (Pill Switch)
+- **Seletor Deslizante Animado**: Alternância instantânea entre `WI-FI LOCAL` (comunicação UDP multicast sem consumo de dados) e `INTERNET GLOBAL` (servidor relay e estações online).
 
-### 2. 📱 Suporte ao Samsung Galaxy Z Flip 5 e Botões Físicos
-- **Tela de Capa (Cover Display)**: Identificação automática de telas compactas (< 520dp) adaptando a interface para o visor externo do Galaxy Z Flip 5.
-- **Acionamento Físico do PTT**: Suporte a segurar os botões físicos de `Volume +` ou `Volume -` para transmitir áudio na rádio sem precisar tocar na tela.
+### 2. 🎙️ Motor de Áudio Tático & Beep Roger PTT
+- **Filtro Anti-Eco (Self-Packet Removal)**: Identificador único `SenderID` de 8-bytes por sessão que elimina microfonia, feedback e estalidos ao falar.
+- **Beep Roger & Start Beep**: Tom sonoro característico de Walkie-Talkie ao pressionar e soltar o botão PTT.
+- **Supressão de Ruído e AGC Nativo**: Filtro ativo via hardware Android com ganho de volume digital (2.5x).
+
+### 3. 🔐 5 Canais Táticos & Canal VIP CH-05 (Senha `xxt`)
+- **5 Canais**: `CH-01 MILITAR`, `CH-02 TÁTICO`, `CH-03 OPERAÇÕES`, `CH-04 COMANDO`, `CH-05 VIP 🔒`.
+- **Proteção do CH-05**: Requer a senha tática `xxt` para desbloqueio.
+
+### 4. 📱 Samsung Galaxy Z Flip 5 & Botões Físicos de Volume
+- **Tela de Capa (Cover Display)**: Layout adaptativo ultra-compacto (< 520dp) sem necessidade de rolagem.
+- **Botões Físicos PTT**: Segure os botões de `Volume +`, `Volume -` ou botão de headset para falar diretamente.
 
 ---
 
 ## 🛠️ Como Compilar o Projeto
 
 ```bash
-# Compilar APK da Rádio PTT Z Flip
+# Compilar o APK da Rádio PTT Nextel Pro (Debug)
 ./gradlew app:assembleRadioDebug
 
-# O arquivo APK estará disponível em:
-# app/build/outputs/apk/radio/debug/RadioPTTZFlip-v2.1.0-DarksideRGB-xxt.apk
+# Compilar versão Release:
+./gradlew app:assembleRadioRelease
+
+# O arquivo APK gerado estará em:
+# app/build/outputs/apk/radio/debug/RadioRadioPTT-v2.2.0-debug.apk
 ```
-
----
-
-## 📜 Licença e Organização
-
-Catalogado e mantido no repositório oficial no GitHub:
-👉 `https://github.com/lokaovida-eng/RadioPTTZFlip`
