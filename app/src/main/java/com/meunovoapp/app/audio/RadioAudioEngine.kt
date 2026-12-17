@@ -31,15 +31,15 @@ enum class RadioMode {
 }
 
 /**
- * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel.
- * Possui o Beep autêntico Nextel Direct Connect, transmissão de voz em tempo real
- * e integração total com o Servidor WebSocket de Voz PTT Global no Render (wss://radio-ptt-relay-server.onrender.com).
+ * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel Pro.
+ * Beep Cyberpunk suave e discreto (sem poluição sonora), transmissão de voz bidirecional ultra-estável
+ * e integração WebSocket na nuvem Render 24/7 (wss://radio-ptt-relay-server.onrender.com).
  */
 class RadioAudioEngine(private val context: Context) {
 
     private var scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    // Unique Sender ID per session to filter out self-packets (prevents feedback echo)
+    // Identificador Único de Sessão de 8 Bytes para filtro anti-eco (evita retorno da própria voz)
     private val senderIdBytes: ByteArray = UUID.randomUUID().toString().replace("-", "").take(8).toByteArray(Charsets.UTF_8)
 
     // State Flows
@@ -71,9 +71,11 @@ class RadioAudioEngine(private val context: Context) {
     private val MULTICAST_PORT = 9999
 
     // Global Internet PTT WebSocket Relay (Render Cloud 24/7)
-    var globalServerHost = "radio-ptt-relay-server.onrender.com" // Host do Servidor Render
+    var globalServerHost = "radio-ptt-relay-server.onrender.com" // Host do Servidor Render Oficial
     private var okHttpClient = OkHttpClient.Builder()
         .readTimeout(0, TimeUnit.MILLISECONDS)
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .pingInterval(15, TimeUnit.SECONDS) // Ping automático para manter a conexão WebSocket viva no 4G
         .build()
     private var webSocket: WebSocket? = null
 
@@ -85,12 +87,12 @@ class RadioAudioEngine(private val context: Context) {
         "CH-05 VIP 🔒" to "/ch5"
     )
 
-    // Audio Engine Constants (16kHz Mono 16-bit PCM for ultra-low latency voice)
+    // Configuração de Áudio PTT (16kHz Mono 16-bit PCM para ultra-baixa latência em tempo real)
     private val SAMPLE_RATE = 16000
     private val CHANNEL_CONFIG_IN = AudioFormat.CHANNEL_IN_MONO
     private val CHANNEL_CONFIG_OUT = AudioFormat.CHANNEL_OUT_MONO
     private val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-    private val VOLUME_BOOST_GAIN = 2.5f
+    private val VOLUME_BOOST_GAIN = 2.8f
 
     private var audioRecord: AudioRecord? = null
     private var audioTrack: AudioTrack? = null
@@ -108,85 +110,89 @@ class RadioAudioEngine(private val context: Context) {
     }
 
     /**
-     * Toca o Beep Autêntico do Nextel de Início de Transmissão PTT ("PI-PÍP!")
-     * Sequência de 2 tons agudos rápidos: 1800 Hz (35ms) + 2400 Hz (40ms)
+     * Beep Cyberpunk sutil de Início de Transmissão PTT (Baixo volume, curto, elegante)
+     * Tons: 1400 Hz (18ms) + 1950 Hz (22ms) em volume controlado (~20%)
      */
     fun playPttStartBeep() {
         scope.launch {
             try {
-                val pcmBeep = generateNextelStartBeepPcm()
+                val pcmBeep = generateCyberpunkStartBeepPcm()
                 audioTrack?.write(pcmBeep, 0, pcmBeep.size)
             } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro Nextel Start Beep: ${e.message}")
+                Log.e("RadioAudioEngine", "Erro Start Beep: ${e.message}")
             }
         }
     }
 
     /**
-     * Toca o Roger Beep Autêntico do Nextel de Término de Transmissão PTT ("PÍP-PI-PÓP!")
-     * Sequência de 3 tons decrescentes: 2400 Hz (30ms) -> 1800 Hz (35ms) -> 1200 Hz (40ms)
+     * Roger Beep Cyberpunk sutil de Fim de Transmissão PTT (Baixo volume, suave)
+     * Tons: 1950 Hz (15ms) -> 1400 Hz (18ms) -> 950 Hz (20ms) em volume suave (~18%)
      */
     fun playPttEndBeep() {
         scope.launch {
             try {
-                val pcmBeep = generateNextelEndBeepPcm()
+                val pcmBeep = generateCyberpunkEndBeepPcm()
                 audioTrack?.write(pcmBeep, 0, pcmBeep.size)
             } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro Nextel End Beep: ${e.message}")
+                Log.e("RadioAudioEngine", "Erro End Beep: ${e.message}")
             }
         }
     }
 
-    private fun generateNextelStartBeepPcm(): ByteArray {
-        val tone1Samples = (35 * SAMPLE_RATE / 1000)
-        val tone2Samples = (40 * SAMPLE_RATE / 1000)
+    private fun generateCyberpunkStartBeepPcm(): ByteArray {
+        val tone1Samples = (18 * SAMPLE_RATE / 1000)
+        val tone2Samples = (22 * SAMPLE_RATE / 1000)
         val totalSamples = tone1Samples + tone2Samples
         val pcm = ByteArray(totalSamples * 2)
 
         var idx = 0
-        // Tone 1: 1800 Hz
+        val volumeAmplitude = 7500 // Volume suave (sem irritar)
+
+        // Tone 1: 1400 Hz
         for (i in 0 until tone1Samples) {
-            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
-            val sample = (sin(angle) * 28000).toInt().coerceIn(-32768, 32767).toShort()
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1400.0)
+            val sample = (sin(angle) * volumeAmplitude).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sample.toInt() and 0xFF).toByte()
             pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
         }
-        // Tone 2: 2400 Hz
+        // Tone 2: 1950 Hz
         for (i in 0 until tone2Samples) {
-            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 2400.0)
-            val sample = (sin(angle) * 28000).toInt().coerceIn(-32768, 32767).toShort()
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1950.0)
+            val sample = (sin(angle) * volumeAmplitude).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sample.toInt() and 0xFF).toByte()
             pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
         }
         return pcm
     }
 
-    private fun generateNextelEndBeepPcm(): ByteArray {
-        val tone1Samples = (30 * SAMPLE_RATE / 1000)
-        val tone2Samples = (35 * SAMPLE_RATE / 1000)
-        val tone3Samples = (40 * SAMPLE_RATE / 1000)
+    private fun generateCyberpunkEndBeepPcm(): ByteArray {
+        val tone1Samples = (15 * SAMPLE_RATE / 1000)
+        val tone2Samples = (18 * SAMPLE_RATE / 1000)
+        val tone3Samples = (20 * SAMPLE_RATE / 1000)
         val totalSamples = tone1Samples + tone2Samples + tone3Samples
         val pcm = ByteArray(totalSamples * 2)
 
         var idx = 0
-        // Tone 1: 2400 Hz
+        val volumeAmplitude = 6000 // Volume discreto e elegante
+
+        // Tone 1: 1950 Hz
         for (i in 0 until tone1Samples) {
-            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 2400.0)
-            val sample = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1950.0)
+            val sample = (sin(angle) * volumeAmplitude).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sample.toInt() and 0xFF).toByte()
             pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
         }
-        // Tone 2: 1800 Hz
+        // Tone 2: 1400 Hz
         for (i in 0 until tone2Samples) {
-            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1800.0)
-            val sampleVal = (sin(angle) * 26000).toInt().coerceIn(-32768, 32767).toShort()
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1400.0)
+            val sampleVal = (sin(angle) * volumeAmplitude).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sampleVal.toInt() and 0xFF).toByte()
             pcm[idx++] = (sampleVal.toInt() shr 8 and 0xFF).toByte()
         }
-        // Tone 3: 1200 Hz
+        // Tone 3: 950 Hz
         for (i in 0 until tone3Samples) {
-            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 1200.0)
-            val sample = (sin(angle) * 24000).toInt().coerceIn(-32768, 32767).toShort()
+            val angle = 2.0 * Math.PI * i / (SAMPLE_RATE / 950.0)
+            val sample = (sin(angle) * volumeAmplitude).toInt().coerceIn(-32768, 32767).toShort()
             pcm[idx++] = (sample.toInt() and 0xFF).toByte()
             pcm[idx++] = (sample.toInt() shr 8 and 0xFF).toByte()
         }
@@ -296,12 +302,13 @@ class RadioAudioEngine(private val context: Context) {
             webSocket = okHttpClient.newWebSocket(request, object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     _connectionStatus.value = "Conectado ao Servidor Global 🌐 (${_activeChannel.value})"
+                    Log.d("RadioAudioEngine", "WebSocket conectado com sucesso em $wsUrl")
                 }
 
                 override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                     val data = bytes.toByteArray()
-                    if (data.size > 9 && !_isTransmitting.value) {
-                        // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)
+                    if (data.size > 8 && !_isTransmitting.value) {
+                        // Filtro Anti-Eco: Ignora pacotes de voz enviados pelo próprio aparelho
                         var isSelfPacket = true
                         for (i in 0 until 8) {
                             if (data[i] != senderIdBytes[i]) {
@@ -311,20 +318,17 @@ class RadioAudioEngine(private val context: Context) {
                         }
 
                         if (!isSelfPacket) {
-                            val headerLen = data[8].toInt() and 0xFF
-                            if (data.size > 9 + headerLen) {
-                                val audioLen = data.size - (9 + headerLen)
-                                val audioData = ByteArray(audioLen)
-                                System.arraycopy(data, 9 + headerLen, audioData, 0, audioLen)
+                            val audioLen = data.size - 8
+                            val audioData = ByteArray(audioLen)
+                            System.arraycopy(data, 8, audioData, 0, audioLen)
 
-                                _isReceiving.value = true
-                                calculateAudioLevelFromPcm(audioData, audioLen)
+                            _isReceiving.value = true
+                            calculateAudioLevelFromPcm(audioData, audioLen)
 
-                                audioBufferQueue.offer(audioData)
+                            audioBufferQueue.offer(audioData)
 
-                                while (audioBufferQueue.size > 5) {
-                                    audioBufferQueue.poll()
-                                }
+                            while (audioBufferQueue.size > 6) {
+                                audioBufferQueue.poll()
                             }
                         }
                     }
@@ -334,7 +338,7 @@ class RadioAudioEngine(private val context: Context) {
                     Log.e("RadioAudioEngine", "WebSocket failure: ${t.message}")
                     _connectionStatus.value = "Reconectando ao Servidor Global..."
                     scope.launch {
-                        delay(5000)
+                        delay(4000)
                         if (_currentMode.value == RadioMode.INTERNET_GLOBAL && _isEngineActive.value) {
                             connectGlobalWebSocket()
                         }
@@ -424,7 +428,7 @@ class RadioAudioEngine(private val context: Context) {
             return
         }
 
-        // Tocar Beep Autêntico do Nextel de Início ("PI-PÍP!")
+        // Tocar Beep Cyberpunk sutil de Início ("PI-PÍP!")
         playPttStartBeep()
 
         _isTransmitting.value = true
@@ -439,13 +443,34 @@ class RadioAudioEngine(private val context: Context) {
                 )
                 val bufferSize = (minBufferSize * 2).coerceAtLeast(2048)
 
-                audioRecord = AudioRecord(
-                    MediaRecorder.AudioSource.MIC,
-                    SAMPLE_RATE,
-                    CHANNEL_CONFIG_IN,
-                    AUDIO_FORMAT,
-                    bufferSize
-                )
+                // Tenta inicializar com VOICE_COMMUNICATION (Cancelamento de Eco para Samsung Z Flip / S10 / PTT), fallback para MIC
+                audioRecord = try {
+                    AudioRecord(
+                        MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+                        SAMPLE_RATE,
+                        CHANNEL_CONFIG_IN,
+                        AUDIO_FORMAT,
+                        bufferSize
+                    )
+                } catch (e: Exception) {
+                    AudioRecord(
+                        MediaRecorder.AudioSource.MIC,
+                        SAMPLE_RATE,
+                        CHANNEL_CONFIG_IN,
+                        AUDIO_FORMAT,
+                        bufferSize
+                    )
+                }
+
+                if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
+                    audioRecord = AudioRecord(
+                        MediaRecorder.AudioSource.MIC,
+                        SAMPLE_RATE,
+                        CHANNEL_CONFIG_IN,
+                        AUDIO_FORMAT,
+                        bufferSize
+                    )
+                }
 
                 val audioSessionId = audioRecord?.audioSessionId ?: 0
                 if (audioSessionId != 0) {
@@ -468,28 +493,33 @@ class RadioAudioEngine(private val context: Context) {
                     if (readBytes > 0) {
                         val boostedBuffer = applyVolumeBoostAndCalculateLevel(buffer, readBytes)
 
-                        // Estrutura do Pacote de Voz PTT:
-                        // [8 bytes SenderID] [1 byte Tamanho Canal] [N bytes Nome Canal] [Dados PCM Voz]
-                        val packetSize = 8 + 1 + channelHeader.size + readBytes
-                        val packetData = ByteArray(packetSize)
-
-                        System.arraycopy(senderIdBytes, 0, packetData, 0, 8)
-                        packetData[8] = channelHeader.size.toByte()
-                        System.arraycopy(channelHeader, 0, packetData, 9, channelHeader.size)
-                        System.arraycopy(boostedBuffer, 0, packetData, 9 + channelHeader.size, readBytes)
-
                         if (_currentMode.value == RadioMode.WIFI_LOCAL) {
-                            // Envio por Multicast Wi-Fi Subnet Local
+                            // Estrutura Multicast UDP: [8 bytes SenderID] [1 byte Len] [Channel] [PCM]
+                            val packetSize = 8 + 1 + channelHeader.size + readBytes
+                            val packetData = ByteArray(packetSize)
+                            System.arraycopy(senderIdBytes, 0, packetData, 0, 8)
+                            packetData[8] = channelHeader.size.toByte()
+                            System.arraycopy(channelHeader, 0, packetData, 9, channelHeader.size)
+                            System.arraycopy(boostedBuffer, 0, packetData, 9 + channelHeader.size, readBytes)
+
                             val packet = DatagramPacket(packetData, packetData.size, localGroupAddress, MULTICAST_PORT)
                             multicastSocket?.send(packet)
                         } else {
-                            // Envio por WebSocket Binary Frame para o Servidor Render Global
-                            webSocket?.send(packetData.toByteString(0, packetData.size))
+                            // Estrutura WebSocket Nuvem: [8 bytes SenderID] [PCM Audio Data]
+                            val packetSize = 8 + readBytes
+                            val packetData = ByteArray(packetSize)
+                            System.arraycopy(senderIdBytes, 0, packetData, 0, 8)
+                            System.arraycopy(boostedBuffer, 0, packetData, 8, readBytes)
+
+                            val sent = webSocket?.send(packetData.toByteString(0, packetData.size)) ?: false
+                            if (!sent) {
+                                Log.w("RadioAudioEngine", "Falha ao enviar pacote de voz no WebSocket")
+                            }
                         }
                     }
                 }
             } catch (e: Exception) {
-                Log.e("RadioAudioEngine", "Erro na transmissão de voz: ${e.message}")
+                Log.e("RadioAudioEngine", "Erro na gravação de voz MIC: ${e.message}")
             } finally {
                 cleanUpRecording()
             }
@@ -503,7 +533,7 @@ class RadioAudioEngine(private val context: Context) {
         _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Sintonizado (Wi-Fi Local)" else "Sintonizado (Global Online)"
         cleanUpRecording()
 
-        // Tocar Roger Beep Autêntico do Nextel de Fim ("PÍP-PI-PÓP!")
+        // Tocar Roger Beep Cyberpunk sutil de Fim ("PÍP-PI-PÓP!")
         playPttEndBeep()
     }
 
@@ -534,7 +564,6 @@ class RadioAudioEngine(private val context: Context) {
                         multicastSocket?.receive(packet)
 
                         if (packet.length > 9) {
-                            // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)
                             var isSelfPacket = true
                             for (i in 0 until 8) {
                                 if (packet.data[i] != senderIdBytes[i]) {
@@ -557,7 +586,7 @@ class RadioAudioEngine(private val context: Context) {
 
                                         audioBufferQueue.offer(audioData)
 
-                                        while (audioBufferQueue.size > 5) {
+                                        while (audioBufferQueue.size > 6) {
                                             audioBufferQueue.poll()
                                         }
                                     }
