@@ -2,5 +2,5 @@ services:
   - type: web
     name: radio-ptt-relay-server
     env: docker
-    dockerfilePath: ./server/Dockerfile
+    dockerfilePath: Dockerfile
     plan: free

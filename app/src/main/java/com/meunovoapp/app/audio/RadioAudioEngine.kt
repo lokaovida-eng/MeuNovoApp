@@ -13,12 +13,15 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.*
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 import java.net.DatagramPacket
-import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.MulticastSocket
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.TimeUnit
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -30,7 +33,7 @@ enum class RadioMode {
 /**
  * Motor de Áudio Comunicador PTT Walkie-Talkie Tático Nextel.
  * Possui o Beep autêntico Nextel Direct Connect, transmissão de voz em tempo real
- * e integração total com o Servidor de Relay UDP de Voz PTT Global.
+ * e integração total com o Servidor WebSocket de Voz PTT Global no Render (wss://radio-ptt-relay-server.onrender.com).
  */
 class RadioAudioEngine(private val context: Context) {
 
@@ -67,16 +70,19 @@ class RadioAudioEngine(private val context: Context) {
     private val MULTICAST_IP = "239.255.255.250"
     private val MULTICAST_PORT = 9999
 
-    // Global Internet PTT Relay Socket & Ports
-    private var globalSocket: DatagramSocket? = null
-    var globalServerHost = "45.181.33.218" // IP Público do Servidor Relay de Voz PTT Global
+    // Global Internet PTT WebSocket Relay (Render Cloud 24/7)
+    var globalServerHost = "radio-ptt-relay-server.onrender.com" // Host do Servidor Render
+    private var okHttpClient = OkHttpClient.Builder()
+        .readTimeout(0, TimeUnit.MILLISECONDS)
+        .build()
+    private var webSocket: WebSocket? = null
 
-    private val channelPorts = mapOf(
-        "CH-01 MILITAR" to 60001,
-        "CH-02 TÁTICO" to 60002,
-        "CH-03 OPERAÇÕES" to 60003,
-        "CH-04 COMANDO" to 60004,
-        "CH-05 VIP 🔒" to 60005
+    private val channelRoutes = mapOf(
+        "CH-01 MILITAR" to "/ch1",
+        "CH-02 TÁTICO" to "/ch2",
+        "CH-03 OPERAÇÕES" to "/ch3",
+        "CH-04 COMANDO" to "/ch4",
+        "CH-05 VIP 🔒" to "/ch5"
     )
 
     // Audio Engine Constants (16kHz Mono 16-bit PCM for ultra-low latency voice)
@@ -94,7 +100,6 @@ class RadioAudioEngine(private val context: Context) {
     private var recordJob: Job? = null
     private var receiveJob: Job? = null
     private var playbackJob: Job? = null
-    private var heartbeatJob: Job? = null
 
     private val audioBufferQueue = ConcurrentLinkedQueue<ByteArray>()
 
@@ -198,11 +203,13 @@ class RadioAudioEngine(private val context: Context) {
         }
 
         initWifiMulticast()
-        initGlobalSocket()
         initAudioTrack()
 
-        startReceivingLoop()
-        startGlobalHeartbeat()
+        if (_currentMode.value == RadioMode.WIFI_LOCAL) {
+            startReceivingLoop()
+        } else {
+            connectGlobalWebSocket()
+        }
     }
 
     fun stopEngine() {
@@ -213,13 +220,12 @@ class RadioAudioEngine(private val context: Context) {
         _connectionStatus.value = "Comunicador Desligado (Standby)"
 
         stopTransmitting()
+        disconnectGlobalWebSocket()
 
         receiveJob?.cancel()
         receiveJob = null
         playbackJob?.cancel()
         playbackJob = null
-        heartbeatJob?.cancel()
-        heartbeatJob = null
 
         audioBufferQueue.clear()
 
@@ -234,9 +240,6 @@ class RadioAudioEngine(private val context: Context) {
 
             multicastLock?.release()
             multicastLock = null
-
-            globalSocket?.close()
-            globalSocket = null
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro ao parar comunicador: ${e.message}")
         }
@@ -257,18 +260,104 @@ class RadioAudioEngine(private val context: Context) {
         stopTransmitting()
 
         if (mode == RadioMode.WIFI_LOCAL) {
+            disconnectGlobalWebSocket()
             _connectionStatus.value = "Rede Wi-Fi Local (Subnet UDP)"
+            startReceivingLoop()
         } else {
-            val port = channelPorts[_activeChannel.value] ?: 60001
-            _connectionStatus.value = "Rede Global PTT Relay ($globalServerHost:$port)"
+            _connectionStatus.value = "Conectando ao Servidor Global..."
+            connectGlobalWebSocket()
         }
     }
 
     fun setChannel(channel: String) {
         if (!_isEngineActive.value) startEngine()
         _activeChannel.value = channel
-        val port = channelPorts[channel] ?: 60001
-        _connectionStatus.value = if (_currentMode.value == RadioMode.WIFI_LOCAL) "Canal $channel Ativo" else "Canal $channel ($globalServerHost:$port)"
+        if (_currentMode.value == RadioMode.INTERNET_GLOBAL) {
+            connectGlobalWebSocket()
+        } else {
+            _connectionStatus.value = "Canal $channel Ativo"
+        }
+    }
+
+    private fun connectGlobalWebSocket() {
+        disconnectGlobalWebSocket()
+        if (!_isEngineActive.value) return
+
+        val route = channelRoutes[_activeChannel.value] ?: "/ch1"
+        val wsScheme = if (globalServerHost.startsWith("192.168.") || globalServerHost.startsWith("127.") || globalServerHost.startsWith("10.")) "ws://" else "wss://"
+        val wsUrl = if (globalServerHost.contains("://")) {
+            "${globalServerHost.replace("http://", "ws://").replace("https://", "wss://")}$route"
+        } else {
+            "$wsScheme$globalServerHost$route"
+        }
+
+        try {
+            val request = Request.Builder().url(wsUrl).build()
+            webSocket = okHttpClient.newWebSocket(request, object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    _connectionStatus.value = "Conectado ao Servidor Global 🌐 (${_activeChannel.value})"
+                }
+
+                override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                    val data = bytes.toByteArray()
+                    if (data.size > 9 && !_isTransmitting.value) {
+                        // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)
+                        var isSelfPacket = true
+                        for (i in 0 until 8) {
+                            if (data[i] != senderIdBytes[i]) {
+                                isSelfPacket = false
+                                break
+                            }
+                        }
+
+                        if (!isSelfPacket) {
+                            val headerLen = data[8].toInt() and 0xFF
+                            if (data.size > 9 + headerLen) {
+                                val audioLen = data.size - (9 + headerLen)
+                                val audioData = ByteArray(audioLen)
+                                System.arraycopy(data, 9 + headerLen, audioData, 0, audioLen)
+
+                                _isReceiving.value = true
+                                calculateAudioLevelFromPcm(audioData, audioLen)
+
+                                audioBufferQueue.offer(audioData)
+
+                                while (audioBufferQueue.size > 5) {
+                                    audioBufferQueue.poll()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                    Log.e("RadioAudioEngine", "WebSocket failure: ${t.message}")
+                    _connectionStatus.value = "Reconectando ao Servidor Global..."
+                    scope.launch {
+                        delay(5000)
+                        if (_currentMode.value == RadioMode.INTERNET_GLOBAL && _isEngineActive.value) {
+                            connectGlobalWebSocket()
+                        }
+                    }
+                }
+
+                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                    _connectionStatus.value = "Canal Global Desconectado"
+                }
+            })
+        } catch (e: Exception) {
+            Log.e("RadioAudioEngine", "WebSocket connect error: ${e.message}")
+            _connectionStatus.value = "Erro ao conectar no Servidor Global"
+        }
+    }
+
+    private fun disconnectGlobalWebSocket() {
+        try {
+            webSocket?.close(1000, "Troca de canal/modo")
+            webSocket = null
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun initWifiMulticast() {
@@ -285,39 +374,6 @@ class RadioAudioEngine(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.e("RadioAudioEngine", "Erro Multicast Wi-Fi: ${e.message}")
-        }
-    }
-
-    private fun initGlobalSocket() {
-        try {
-            globalSocket = DatagramSocket().apply {
-                reuseAddress = true
-            }
-        } catch (e: Exception) {
-            Log.e("RadioAudioEngine", "Erro Global Socket: ${e.message}")
-        }
-    }
-
-    private fun startGlobalHeartbeat() {
-        heartbeatJob?.cancel()
-        heartbeatJob = scope.launch {
-            while (isActive && _isEngineActive.value) {
-                if (_currentMode.value == RadioMode.INTERNET_GLOBAL && !_isTransmitting.value) {
-                    try {
-                        val port = channelPorts[_activeChannel.value] ?: 60001
-                        val serverAddr = InetAddress.getByName(globalServerHost)
-                        val pingData = ByteArray(9)
-                        System.arraycopy(senderIdBytes, 0, pingData, 0, 8)
-                        pingData[8] = 0x00 // PING packet
-
-                        val packet = DatagramPacket(pingData, pingData.size, serverAddr, port)
-                        globalSocket?.send(packet)
-                    } catch (e: Exception) {
-                        Log.e("RadioAudioEngine", "Heartbeat error: ${e.message}")
-                    }
-                }
-                delay(4000)
-            }
         }
     }
 
@@ -423,15 +479,12 @@ class RadioAudioEngine(private val context: Context) {
                         System.arraycopy(boostedBuffer, 0, packetData, 9 + channelHeader.size, readBytes)
 
                         if (_currentMode.value == RadioMode.WIFI_LOCAL) {
-                            // Envio por Multicast Wi-Fi Subnet
+                            // Envio por Multicast Wi-Fi Subnet Local
                             val packet = DatagramPacket(packetData, packetData.size, localGroupAddress, MULTICAST_PORT)
                             multicastSocket?.send(packet)
                         } else {
-                            // Envio para o Servidor de Relay PTT Global na porta do canal ativo
-                            val targetPort = channelPorts[_activeChannel.value] ?: 60001
-                            val serverAddr = InetAddress.getByName(globalServerHost)
-                            val globalPacket = DatagramPacket(packetData, packetData.size, serverAddr, targetPort)
-                            globalSocket?.send(globalPacket)
+                            // Envio por WebSocket Binary Frame para o Servidor Render Global
+                            webSocket?.send(packetData.toByteString(0, packetData.size))
                         }
                     }
                 }
@@ -474,16 +527,11 @@ class RadioAudioEngine(private val context: Context) {
         receiveJob?.cancel()
         receiveJob = scope.launch {
             val receiveBuffer = ByteArray(4096)
-            while (isActive && _isEngineActive.value) {
+            while (isActive && _isEngineActive.value && _currentMode.value == RadioMode.WIFI_LOCAL) {
                 try {
                     if (!_isTransmitting.value) {
                         val packet = DatagramPacket(receiveBuffer, receiveBuffer.size)
-
-                        if (_currentMode.value == RadioMode.WIFI_LOCAL) {
-                            multicastSocket?.receive(packet)
-                        } else {
-                            globalSocket?.receive(packet)
-                        }
+                        multicastSocket?.receive(packet)
 
                         if (packet.length > 9) {
                             // Ignorar o próprio pacote transmitido (Filtro Anti-Eco)

@@ -1,102 +1,59 @@
 #!/usr/bin/env python3
 """
-Rádio PTT Nextel Pro - Servidor de Relay de Voz PTT Global (UDP Relay + Render Health Check)
-Este servidor recebe pacotes de voz PCM 16kHz dos operadores (3G/4G/5G/Wi-Fi)
-e os retransmite instantaneamente para todos no mesmo canal tático.
-
-Canais UDP:
-  Porta 60001: CH-01 MILITAR
-  Porta 60002: CH-02 TÁTICO
-  Porta 60003: CH-03 OPERAÇÕES
-  Porta 60004: CH-04 COMANDO
-  Porta 60005: CH-05 VIP 🔒
-
-HTTP Health Check:
-  Porta $PORT (Padrão Render 10000) -> 200 OK
+Rádio PTT Nextel Pro - Servidor WebSocket de Voz PTT Global (Render 24/7)
+Rotas por canal: /ch1, /ch2, /ch3, /ch4, /ch5
+Servidor escuta em 0.0.0.0:$PORT e transmite quadros binários de voz PCM entre os operadores.
 """
 
+import asyncio
 import os
-import socket
-import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import websockets
 
-HOST = '0.0.0.0'
-CHANNEL_PORTS = {
-    "CH-01 MILITAR": 60001,
-    "CH-02 TÁTICO": 60002,
-    "CH-03 OPERAÇÕES": 60003,
-    "CH-04 COMANDO": 60004,
-    "CH-05 VIP 🔒": 60005
+CHANNEL_ROUTES = {
+    "/ch1": "CH-01 MILITAR",
+    "/ch2": "CH-02 TÁTICO",
+    "/ch3": "CH-03 OPERAÇÕES",
+    "/ch4": "CH-04 COMANDO",
+    "/ch5": "CH-05 VIP 🔒"
 }
 
-class HealthCheckHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header('Content-type', 'text/plain; charset=utf-8')
-        self.end_headers()
-        self.wfile.write(b"R\xc3\xa1dio PTT Nextel Pro Relay Server 24/7 LIVE OK")
+# Clientes conectados agrupados por rota
+connected_clients = {route: set() for route in CHANNEL_ROUTES.keys()}
 
-    def log_message(self, format, *args):
+async def handler(websocket, path):
+    route = path.rstrip("/")
+    if not route or route not in CHANNEL_ROUTES:
+        route = "/ch1"
+
+    channel_name = CHANNEL_ROUTES.get(route, "CH-01 MILITAR")
+    connected_clients[route].add(websocket)
+    print(f"[+] Novo operador conectado em [{channel_name}] (Rota: {route}) | Conectados: {len(connected_clients[route])}")
+
+    try:
+        async for message in websocket:
+            # Retransmite áudio/mensagens binárias de voz para todos no mesmo canal (exceto o próprio remetente)
+            listeners = list(connected_clients[route])
+            for target in listeners:
+                if target != websocket:
+                    try:
+                        await target.send(message)
+                    except Exception:
+                        connected_clients[route].discard(target)
+    except websockets.exceptions.ConnectionClosed:
         pass
+    finally:
+        connected_clients[route].discard(websocket)
+        print(f"[-] Operador desconectado de [{channel_name}] (Rota: {route})")
 
-class GlobalPttRelayServer:
-    def __init__(self, host=HOST):
-        self.host = host
+async def main():
+    port = int(os.environ.get("PORT", 10000))
+    print("==================================================")
+    print("📻 RÁDIO PTT NEXTEL PRO - SERVIDOR WEBSOCKET GLOBAL 24/7")
+    print("==================================================")
+    print(f"[*] Servidor WebSocket escutando na porta {port}...")
 
-    def start_http_health_check(self):
-        port = int(os.environ.get("PORT", 10000))
-        try:
-            httpd = HTTPServer((self.host, port), HealthCheckHandler)
-            print(f"[✓] Render HTTP Health Check ativo na porta {port}")
-            httpd.serve_forever()
-        except Exception as e:
-            print(f"[!] Erro no HTTP Health Check (Porta {port}): {e}")
+    async with websockets.serve(handler, "0.0.0.0", port):
+        await asyncio.Future()  # Executa para sempre
 
-    def start_channel_server(self, channel_name, port):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind((self.host, port))
-        print(f"[*] Canal [{channel_name}] ativo na porta UDP {port}")
-
-        clients = set()
-
-        while True:
-            try:
-                data, addr = sock.recvfrom(4096)
-                if addr not in clients:
-                    clients.add(addr)
-                    print(f"[+] Operador PTT conectado em [{channel_name}] (Porta {port}): {addr}")
-
-                # Retransmite voz PTT em tempo real para todos os outros operadores no canal
-                for client in list(clients):
-                    if client != addr:
-                        try:
-                            sock.sendto(data, client)
-                        except Exception:
-                            clients.remove(client)
-            except Exception as e:
-                print(f"[!] Erro no canal {channel_name} ({port}): {e}")
-
-    def run(self):
-        print("==================================================")
-        print("📻 RÁDIO PTT NEXTEL PRO - SERVIDOR DE RELAY GLOBAL")
-        print("==================================================")
-        threads = []
-
-        # Thread HTTP para aprovação no Render.com
-        t_http = threading.Thread(target=self.start_http_health_check, daemon=True)
-        t_http.start()
-
-        # Threads UDP para os 5 canais táticos
-        for channel_name, port in CHANNEL_PORTS.items():
-            t = threading.Thread(target=self.start_channel_server, args=(channel_name, port), daemon=True)
-            t.start()
-            threads.append(t)
-
-        print("[✓] Todos os 5 canais táticos e o Health Check foram ativados!")
-        for t in threads:
-            t.join()
-
-if __name__ == '__main__':
-    server = GlobalPttRelayServer()
-    server.run()
+if __name__ == "__main__":
+    asyncio.run(main())
