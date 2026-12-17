@@ -1,46 +1,39 @@
-# 📻 Rádio PTT Nextel Pro - Walkie-Talkie Wi-Fi Local & Internet Global (v2.2.0)
+# 📻 Rádio PTT Nextel Pro - Walkie-Talkie Wi-Fi Local & Internet Global (v2.2.1)
 
 Aplicativo profissional de comunicação **Rádio PTT Walkie-Talkie Nextel**, combinando transmissão **Wi-Fi Subnet Local** (sem necessidade de conexão à internet) e **Rádio Internet Global** em uma interface tática Cyberpunk Darkside otimizada para smartphones Android e dobráveis (Samsung Galaxy Z Flip 5).
 
 ---
 
-## 📲 Download Direto do APK (Versão v2.2.0 Pro)
+## 📲 Download Direto do APK (Versão v2.2.1 Pro Oficial)
 
-| Aplicativo | Descrição | Link de Download |
+| Aplicativo | Descrição | Link de Download Direto |
 | :--- | :--- | :--- |
-| 📻 **Rádio PTT Nextel Pro v2.2.0** | Seletor iPhone-Style + 5 Canais + Senha xxt no CH-05 + Beep Roger PTT + Anti-Eco | [👉 Baixar APK Rádio PTT v2.2.0](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.2.0/RadioPTTNextelPro-v2.2.0.apk) |
+| 📻 **Rádio PTT Nextel Pro v2.2.1** | Novo Botão PTT Tático Metálico 3D + Zero Cor Laranja + 5 Canais + Beep Roger + Anti-Eco | [👉 Baixar APK Rádio PTT v2.2.1 (OFICIAL)](https://github.com/lokaovida-eng/RadioPTTZFlip/releases/download/v2.2.1/RadioPTTNextelPro-v2.2.1.apk) |
 
 ---
 
-## 🚀 Principais Recursos da Versão v2.2.0 Pro
+## 🚀 Novidades da Versão v2.2.1 Pro
 
-### 1. 🎛️ Toggle de Modo Estilo iPhone (Pill Switch)
-- **Seletor Deslizante Animado**: Alternância instantânea entre `WI-FI LOCAL` (comunicação UDP multicast sem consumo de dados) e `INTERNET GLOBAL` (servidor relay e estações online).
+### 1. 🎛️ Novo Botão PTT Tático Metálico 3D
+- **Design Industrial Metálico**: Anel biselado metálico 3D com indicador pulsante de transmissão.
+- **Remoção de Cor Abóbora/Laranja**: Substituição total das cores laranjas por **Verde Tático (`#00FF66`)**, **Ciano Metálico (`#00F0FF`)** e **Vermelho Cyberpunk (`#FF1E56`)**.
 
-### 2. 🎙️ Motor de Áudio Tático & Beep Roger PTT
-- **Filtro Anti-Eco (Self-Packet Removal)**: Identificador único `SenderID` de 8-bytes por sessão que elimina microfonia, feedback e estalidos ao falar.
-- **Beep Roger & Start Beep**: Tom sonoro característico de Walkie-Talkie ao pressionar e soltar o botão PTT.
-- **Supressão de Ruído e AGC Nativo**: Filtro ativo via hardware Android com ganho de volume digital (2.5x).
+### 2. 🎙️ Comunicador de Voz Pura & Beep Roger PTT
+- **Zero Músicas / Zero Rádio FM**: Transmissão e recepção 100% exclusiva de voz PTT em tempo real.
+- **Filtro Anti-Eco (Self-Packet Removal)**: Identificador único `SenderID` de 8-bytes que elimina microfonia e retorno de áudio.
+- **Beep Roger & Start Beep**: Sons característicos ao pressionar e soltar o botão PTT.
 
 ### 3. 🔐 5 Canais Táticos & Canal VIP CH-05 (Senha `xxt`)
-- **5 Canais**: `CH-01 MILITAR`, `CH-02 TÁTICO`, `CH-03 OPERAÇÕES`, `CH-04 COMANDO`, `CH-05 VIP 🔒`.
-- **Proteção do CH-05**: Requer a senha tática `xxt` para desbloqueio.
-
-### 4. 📱 Samsung Galaxy Z Flip 5 & Botões Físicos de Volume
-- **Tela de Capa (Cover Display)**: Layout adaptativo ultra-compacto (< 520dp) sem necessidade de rolagem.
-- **Botões Físicos PTT**: Segure os botões de `Volume +`, `Volume -` ou botão de headset para falar diretamente.
+- **5 Canais**: `CH-01 MILITAR`, `CH-02 TÁTICO`, `CH-03 OPERAÇÕES`, `CH-04 COMANDO`, `CH-05 VIP 🔒` (Senha: `xxt`).
 
 ---
 
 ## 🛠️ Como Compilar o Projeto
 
 ```bash
-# Compilar o APK da Rádio PTT Nextel Pro (Debug)
+# Compilar o APK da Rádio PTT Nextel Pro (v2.2.1)
 ./gradlew app:assembleRadioDebug
 
-# Compilar versão Release:
-./gradlew app:assembleRadioRelease
-
 # O arquivo APK gerado estará em:
-# app/build/outputs/apk/radio/debug/RadioRadioPTT-v2.2.0-debug.apk
+# app/build/outputs/apk/radio/debug/RadioRadioPTT-v2.2.1-debug.apk
 ```
