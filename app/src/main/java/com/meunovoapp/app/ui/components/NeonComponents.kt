@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
 import com.meunovoapp.app.model.MainState
+import com.meunovoapp.app.ui.theme.NeonTextMuted
+import com.meunovoapp.app.ui.theme.NeonTextPrimary
+import com.meunovoapp.app.ui.theme.NeonTextSecondary
 import com.meunovoapp.app.ui.theme.TacticalAmber
 import com.meunovoapp.app.ui.theme.TacticalBackground
 import com.meunovoapp.app.ui.theme.TacticalBorder
@@ -52,9 +55,6 @@ import com.meunovoapp.app.ui.theme.TacticalRedBright
 import com.meunovoapp.app.ui.theme.TacticalRedDark
 import com.meunovoapp.app.ui.theme.TacticalSurface
 import com.meunovoapp.app.ui.theme.TacticalSurfaceCard
-import com.meunovoapp.app.ui.theme.NeonTextMuted
-import com.meunovoapp.app.ui.theme.NeonTextPrimary
-import com.meunovoapp.app.ui.theme.NeonTextSecondary
 
 @Composable
 fun AppHeader(
