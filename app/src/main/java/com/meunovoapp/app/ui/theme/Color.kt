@@ -2,11 +2,11 @@ package com.meunovoapp.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// RGB Cyberpunk Deep Obsidian Theme Palette
-val NeonBackground = Color(0xFF07090E)
-val NeonSurface = Color(0xFF0E131F)
-val NeonSurfaceCard = Color(0xFF151C2C)
-val NeonBorder = Color(0xFF222C40)
+// Cyberpunk Darkside RGB Palette
+val NeonBackground = Color(0xFF04060A)
+val NeonSurface = Color(0xFF0A0F1A)
+val NeonSurfaceCard = Color(0xFF101726)
+val NeonBorder = Color(0xFF1E2A40)
 
 val NeonCyan = Color(0xFF00E5FF)
 val NeonGreen = Color(0xFF00FF88)

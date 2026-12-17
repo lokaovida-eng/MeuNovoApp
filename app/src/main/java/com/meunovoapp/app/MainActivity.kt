@@ -12,8 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,11 +63,11 @@ class MainActivity : ComponentActivity() {
                         val isCoverScreen = maxHeight < 520.dp
 
                         if (isCoverScreen) {
-                            // Layout Compacto sem rolagem para Tela de Capa (Galaxy Z Flip)
+                            // Layout Compacto Z Flip 5 (Tela de Capa - SEM ROLAGEM, TOTALMENTE VISÍVEL)
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(6.dp),
+                                    .padding(4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -91,13 +89,21 @@ class MainActivity : ComponentActivity() {
                                         viewModel.nextRadioChannel(this@MainActivity)
                                     }
                                 )
+
+                                RadioChannelSelectorGrid(
+                                    availableChannels = viewModel.availableChannels,
+                                    selectedChannel = uiState.radioChannel,
+                                    onChannelSelected = { channel ->
+                                        viewModel.selectChannel(channel)
+                                    }
+                                )
                             }
                         } else {
-                            // Layout Principal Padrão Profissional (Sem rolagem, 100% visível na tela)
+                            // Layout Principal Adaptativo (Tela Inteira) - SEM ROLAGEM, PADRÃO CYBERPUNK RGB
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -109,7 +115,7 @@ class MainActivity : ComponentActivity() {
                                         onModeSelected = { mode -> viewModel.setRadioMode(mode) }
                                     )
 
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
 
                                     RadioPttCard(
                                         state = uiState,
@@ -123,7 +129,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
 
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
 
                                     RadioChannelSelectorGrid(
                                         availableChannels = viewModel.availableChannels,
@@ -136,6 +142,18 @@ class MainActivity : ComponentActivity() {
 
                                 AppDownloadSectionFooter()
                             }
+                        }
+
+                        // Diálogo de Senha para o Canal VIP CH-05 (Senha: xxt)
+                        if (uiState.showPasswordDialog) {
+                            Ch5PasswordDialog(
+                                onConfirm = { password ->
+                                    viewModel.verifyCh5Password(password)
+                                },
+                                onDismiss = {
+                                    viewModel.dismissPasswordDialog()
+                                }
+                            )
                         }
                     }
                 }

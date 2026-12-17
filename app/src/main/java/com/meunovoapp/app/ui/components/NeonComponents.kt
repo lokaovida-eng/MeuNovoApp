@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meunovoapp.app.audio.RadioMode
@@ -49,6 +53,7 @@ import com.meunovoapp.app.ui.theme.NeonPurple
 import com.meunovoapp.app.ui.theme.NeonSurface
 import com.meunovoapp.app.ui.theme.NeonSurfaceCard
 import com.meunovoapp.app.ui.theme.NeonTextSecondary
+import com.meunovoapp.app.ui.theme.NeonYellow
 
 @Composable
 fun AppHeader(
@@ -57,18 +62,18 @@ fun AppHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(NeonCyan.copy(alpha = 0.4f), NeonSurface)
+                            colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonSurface)
                         )
                     )
                     .border(1.5.dp, NeonCyan, CircleShape),
@@ -78,24 +83,24 @@ fun AppHeader(
                     imageVector = Icons.Default.Radio,
                     contentDescription = "Ícone do Rádio",
                     tint = NeonCyan,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Column {
                 Text(
                     text = "RÁDIO PTT",
                     color = Color.White,
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.2.sp
                 )
                 Text(
                     text = "Wi-Fi Subnet & Internet Global",
                     color = NeonTextSecondary,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -111,22 +116,22 @@ fun AppHeader(
                     statusColor.copy(alpha = 0.8f),
                     RoundedCornerShape(20.dp)
                 )
-                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(8.dp)
+                        .size(7.dp)
                         .clip(CircleShape)
                         .background(statusColor)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = if (state.isPttPressed) "TRANSMITINDO"
                     else if (state.isReceivingAudio) "RECEBENDO"
                     else "SINTONIZADO",
                     color = Color.White,
-                    fontSize = 10.sp,
+                    fontSize = 9.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -145,15 +150,15 @@ fun RadioModeSelector(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp),
         colors = CardDefaults.cardColors(containerColor = NeonSurface),
         border = BorderStroke(1.dp, NeonBorder),
-        shape = RoundedCornerShape(14.dp)
+        shape = RoundedCornerShape(12.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp),
+                .padding(3.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             val isWifiSelected = currentMode == RadioMode.WIFI_LOCAL
@@ -170,7 +175,7 @@ fun RadioModeSelector(
                         scaleX = wifiScale
                         scaleY = wifiScale
                     }
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(9.dp))
                     .background(
                         if (isWifiSelected) Brush.horizontalGradient(
                             colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonSurfaceCard)
@@ -179,13 +184,13 @@ fun RadioModeSelector(
                     .border(
                         1.dp,
                         if (isWifiSelected) NeonCyan else Color.Transparent,
-                        RoundedCornerShape(10.dp)
+                        RoundedCornerShape(9.dp)
                     )
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onModeSelected(RadioMode.WIFI_LOCAL)
                     }
-                    .padding(vertical = 10.dp),
+                    .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -193,9 +198,9 @@ fun RadioModeSelector(
                         imageVector = Icons.Default.Wifi,
                         contentDescription = "Wi-Fi Local",
                         tint = if (isWifiSelected) NeonCyan else NeonTextSecondary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(15.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = "WI-FI LOCAL",
                         color = if (isWifiSelected) Color.White else NeonTextSecondary,
@@ -205,7 +210,7 @@ fun RadioModeSelector(
                 }
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(3.dp))
 
             val isGlobalSelected = currentMode == RadioMode.INTERNET_GLOBAL
             val globalScale by animateFloatAsState(
@@ -221,7 +226,7 @@ fun RadioModeSelector(
                         scaleX = globalScale
                         scaleY = globalScale
                     }
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(9.dp))
                     .background(
                         if (isGlobalSelected) Brush.horizontalGradient(
                             colors = listOf(NeonPurple.copy(alpha = 0.35f), NeonSurfaceCard)
@@ -230,13 +235,13 @@ fun RadioModeSelector(
                     .border(
                         1.dp,
                         if (isGlobalSelected) NeonPurple else Color.Transparent,
-                        RoundedCornerShape(10.dp)
+                        RoundedCornerShape(9.dp)
                     )
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onModeSelected(RadioMode.INTERNET_GLOBAL)
                     }
-                    .padding(vertical = 10.dp),
+                    .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -244,9 +249,9 @@ fun RadioModeSelector(
                         imageVector = Icons.Default.Public,
                         contentDescription = "Internet Global",
                         tint = if (isGlobalSelected) NeonPurple else NeonTextSecondary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(15.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = "INTERNET GLOBAL",
                         color = if (isGlobalSelected) Color.White else NeonTextSecondary,
@@ -267,8 +272,8 @@ fun RadioAudioVisualizer(
 ) {
     Row(
         modifier = modifier
-            .height(26.dp)
-            .padding(horizontal = 6.dp),
+            .height(22.dp)
+            .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -294,7 +299,7 @@ fun RadioAudioVisualizer(
 
             Box(
                 modifier = Modifier
-                    .width(4.5.dp)
+                    .width(4.dp)
                     .fillMaxHeight(baseHeight)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
@@ -335,8 +340,8 @@ fun RadioPttCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp)),
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(14.dp)),
         colors = CardDefaults.cardColors(containerColor = NeonSurfaceCard),
         border = BorderStroke(1.5.dp, mainColor.copy(alpha = 0.8f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
@@ -344,7 +349,7 @@ fun RadioPttCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -357,13 +362,13 @@ fun RadioPttCard(
                         imageVector = Icons.Default.Radio,
                         contentDescription = "Rádio PTT",
                         tint = mainColor,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = if (state.radioMode == RadioMode.WIFI_LOCAL) "REDE SUBNET LOCAL" else "CANAL GLOBAL PTT",
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.8.sp
                     )
@@ -379,7 +384,7 @@ fun RadioPttCard(
                     border = BorderStroke(1.dp, mainColor.copy(alpha = 0.6f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -388,33 +393,33 @@ fun RadioPttCard(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Mudar Canal",
                             tint = NeonGreen,
-                            modifier = Modifier.size(12.dp)
+                            modifier = Modifier.size(11.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             RadioAudioVisualizer(
                 audioLevel = state.audioLevel,
                 isListeningOrTransmitting = isTransmitting || isReceiving
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(116.dp)
+                modifier = Modifier.size(100.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(110.dp)
+                        .size(96.dp)
                         .scale(pttScale)
                         .clip(CircleShape)
                         .background(
@@ -431,9 +436,9 @@ fun RadioPttCard(
                     shape = CircleShape,
                     color = if (isTransmitting) NeonPink.copy(alpha = 0.9f) else NeonSurface,
                     border = BorderStroke(2.5.dp, mainColor),
-                    shadowElevation = 10.dp,
+                    shadowElevation = 8.dp,
                     modifier = Modifier
-                        .size(90.dp)
+                        .size(80.dp)
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
@@ -454,27 +459,27 @@ fun RadioPttCard(
                             imageVector = if (isTransmitting) Icons.Default.Mic else Icons.Default.MicOff,
                             contentDescription = "Pressione para falar",
                             tint = Color.White,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(34.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = if (isTransmitting) "🎙️ TRANSMITINDO ÁUDIO..." else if (isReceiving) "🔊 RECEBENDO ÁUDIO..." else state.radioStatusMessage,
                 color = if (isTransmitting) NeonPink else if (isReceiving) NeonGreen else NeonCyan,
-                fontSize = 11.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
             )
 
             Text(
-                text = "Segure o botão central ou botões de Volume para falar",
+                text = "Segure o PTT ou botões de Volume para falar",
                 color = NeonTextSecondary,
-                fontSize = 10.sp,
-                modifier = Modifier.padding(top = 2.dp)
+                fontSize = 9.sp,
+                modifier = Modifier.padding(top = 1.dp)
             )
         }
     }
@@ -489,23 +494,25 @@ fun RadioChannelSelectorGrid(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = 12.dp, vertical = 2.dp)
     ) {
         Text(
-            text = "CANAIS DE RÁDIO",
+            text = "CANAIS DE RÁDIO (5 DISPONÍVEIS)",
             color = NeonCyan,
-            fontSize = 10.sp,
+            fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
-            modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
+            modifier = Modifier.padding(bottom = 3.dp, start = 2.dp)
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            availableChannels.take(4).forEach { channel ->
+            availableChannels.take(5).forEach { channel ->
                 val isSelected = channel == selectedChannel
+                val isVip = channel.contains("CH-05")
+
                 Card(
                     modifier = Modifier
                         .weight(1f)
@@ -516,17 +523,17 @@ fun RadioChannelSelectorGrid(
                     ),
                     border = BorderStroke(
                         1.dp,
-                        if (isSelected) NeonGreen else NeonBorder
+                        if (isSelected) NeonGreen else if (isVip) NeonYellow else NeonBorder
                     )
                 ) {
                     Box(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = channel.replace(" NEON FM", "").replace(" PTT GLOBAL", ""),
-                            color = if (isSelected) NeonGreen else Color.White,
-                            fontSize = 10.sp,
+                            text = if (isVip) "CH-05 🔒" else channel.substringBefore(" "),
+                            color = if (isSelected) NeonGreen else if (isVip) NeonYellow else Color.White,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -537,20 +544,106 @@ fun RadioChannelSelectorGrid(
 }
 
 @Composable
+fun Ch5PasswordDialog(
+    onConfirm: (String) -> Boolean,
+    onDismiss: () -> Unit
+) {
+    var password by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = NeonSurface,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = "Senha CH-05",
+                    tint = NeonYellow,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "CANAL VIP CH-05 🔒",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column {
+                Text(
+                    text = "Digite a senha de acesso para entrar no Canal CH-05:",
+                    color = NeonTextSecondary,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        isError = false
+                    },
+                    label = { Text("Senha", fontSize = 11.sp, color = NeonTextSecondary) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    isError = isError,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NeonGreen,
+                        unfocusedBorderColor = NeonBorder,
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (isError) {
+                    Text(
+                        text = "Senha incorreta! Tente novamente.",
+                        color = NeonPink,
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (!onConfirm(password)) {
+                        isError = true
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)
+            ) {
+                Text("ENTRAR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("CANCELAR", fontSize = 11.sp, color = NeonTextSecondary)
+            }
+        }
+    )
+}
+
+@Composable
 fun AppDownloadSectionFooter() {
     val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(12.dp)),
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(10.dp)),
         colors = CardDefaults.cardColors(containerColor = NeonSurface),
         border = BorderStroke(1.dp, NeonBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -559,12 +652,12 @@ fun AppDownloadSectionFooter() {
                     imageVector = Icons.Default.Radio,
                     contentDescription = null,
                     tint = NeonGreen,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(15.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "📻 Download APK Rádio PTT Z Flip",
-                    fontSize = 11.sp,
+                    text = "📻 Download APK Rádio PTT v1.0.1",
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -575,24 +668,24 @@ fun AppDownloadSectionFooter() {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lokaovida-eng/RadioPTTZFlip/releases"))
                     context.startActivity(intent)
                 },
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                shape = RoundedCornerShape(6.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = NeonSurfaceCard),
                 border = BorderStroke(1.dp, NeonGreen)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "BAIXAR",
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         color = NeonGreen
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         tint = NeonGreen,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(11.dp)
                     )
                 }
             }
