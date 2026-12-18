@@ -20,8 +20,8 @@ CHANNEL_ROUTES = {
 # Clientes conectados agrupados por rota
 connected_clients = {route: set() for route in CHANNEL_ROUTES.keys()}
 
-async def handler(websocket, path):
-    route = path.rstrip("/")
+async def handler(websocket):
+    route = websocket.request.path.rstrip("/")
     if not route or route not in CHANNEL_ROUTES:
         route = "/ch1"
 
