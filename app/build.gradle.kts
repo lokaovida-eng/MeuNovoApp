@@ -12,8 +12,8 @@ android {
         applicationId = "com.meunovoapp.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "2.4.2"
+        versionCode = 10
+        versionName = "2.4.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

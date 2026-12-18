@@ -27,37 +27,27 @@ jobs:
     - name: Dar Permissão de Execução ao Gradlew
       run: chmod +x gradlew
 
-    - name: Compilar APKs de Produção e Debug
-      run: ./gradlew assembleDebug assembleRelease --stacktrace
+    - name: Compilar APKs da Rádio
+      run: ./gradlew app:assembleRadioDebug app:assembleRadioRelease --stacktrace
 
-    - name: Organizar Binários dos APKs
+    - name: Organizar APKs da Rádio
       run: |
         mkdir -p binaries
-        cp app/build/outputs/apk/debug/*.apk binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk || cp app/build/outputs/apk/debug/app-debug.apk binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk
-        cp app/build/outputs/apk/release/*.apk binaries/VpnGratisDoFlavinho-v1.0.0-release.apk || cp app/build/outputs/apk/release/app-release-unsigned.apk binaries/VpnGratisDoFlavinho-v1.0.0-release.apk
+        version="${GITHUB_REF_NAME#v}"
+        cp app/build/outputs/apk/radio/debug/*.apk "binaries/RadioPTTNextelPro-v${version}-debug.apk"
+        cp app/build/outputs/apk/radio/release/*.apk "binaries/RadioPTTNextelPro-v${version}-release.apk"
 
-    - name: Criar Release no GitHub com Anexos dos APKs
+    - name: Publicar APKs da Rádio no GitHub
       uses: softprops/action-gh-release@v2
       with:
-        name: "⚡ VPN Grátis do Flavinho v1.0.0 - Lançamento Oficial"
-        tag_name: ${{ github.ref_name || 'v1.0.0' }}
+        name: "Rádio PTT Nextel Pro ${{ github.ref_name }}"
+        tag_name: ${{ github.ref_name }}
         body: |
-          ## 🚀 VPN Grátis do Flavinho v1.0.0 - Conexão Ultrarrápida & Segura
-          
-          ### 📱 Instalação Direta:
-          Baixe o arquivo `.apk` abaixo diretamente no seu celular Android para instalar a versão completa da **VPN Grátis do Flavinho**!
-          
-          - ⚡ **VpnGratisDoFlavinho-v1.0.0-debug.apk**: Versão pronta para teste e uso direto em qualquer celular Android.
-          - 🛡️ **VpnGratisDoFlavinho-v1.0.0-release.apk**: Versão otimizada de produção.
-          
-          ### ✨ Novidades desta versão:
-          - Conexão VPN em 1 Toque com visual Neon Cyberpunk.
-          - Servidores na Alemanha, Estados Unidos, Brasil, Japão e Reino Unido.
-          - Suporte nativo ao Android 8.0 até Android 14+.
-          - Otimizado para smartphones e telas dobráveis (Galaxy Z Flip).
+          APKs debug e release do Rádio PTT Nextel Pro.
+          O host padrão do modo Internet Global é `radio-ptt-relay-server.onrender.com`.
         files: |
-          binaries/VpnGratisDoFlavinho-v1.0.0-debug.apk
-          binaries/VpnGratisDoFlavinho-v1.0.0-release.apk
+          binaries/RadioPTTNextelPro-${{ github.ref_name }}-debug.apk
+          binaries/RadioPTTNextelPro-${{ github.ref_name }}-release.apk
         draft: false
         prerelease: false
       env:

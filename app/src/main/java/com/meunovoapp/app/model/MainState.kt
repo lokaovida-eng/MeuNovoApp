@@ -11,6 +11,6 @@ data class MainState(
     val audioLevel: Float = 0f,
     val isCh5Unlocked: Boolean = false,
     val showPasswordDialog: Boolean = false,
-    val globalServerIp: String = "45.181.33.218",
+    val globalServerIp: String = "radio-ptt-relay-server.onrender.com",
     val showServerIpDialog: Boolean = false
 )
